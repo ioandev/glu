@@ -6,7 +6,7 @@ import { ColorSchemeScript, MantineProvider, mantineHtmlProps } from "@mantine/c
 import { ChromeBootstrap } from "@/chrome/ChromeBootstrap";
 import { ChromeSync } from "@/chrome/ChromeSync";
 import { ClockSync } from "@/components/clock/ClockSync";
-import { CLOCK_THEME_BY_ID } from "@/clocks/themes";
+import { CLOCK_THEME_BY_ID } from "@mode/clocks";
 import {
   absoluteUrl,
   METADATA_BASE,

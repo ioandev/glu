@@ -416,3 +416,15 @@ pre-debugged, including three documented footguns GLU now never hits.
 - Two images and a proxy on one box is the whole estate; if GLU ever grows
   real infrastructure needs, that's a new ADR with this one's audit table
   as its starting point.
+
+
+## Amendment (2026-07-28, ADRs 46/50) — two images, three app containers
+
+The web image now carries **both** builds (`next build` twice, per-mode
+`distDir`) and a runtime `APP_MODE` selects which server starts; an image run
+with no env is the pre-ADR-46 container. So the publish matrix is unchanged —
+still `glu-web` and `glu-api`, still one `GLU_TAG` pinning everything — while
+the box runs three app containers: `web` (`/glu`), `web-isa` (same image,
+`APP_MODE=isa`, `/isa`) and `api` (both `/glu/api` and `/isa/api` via
+`VIRTUAL_HOST_MULTIPORTS`). CI needs no matrix change either: one web build
+covers both apps by construction, so Trivy scanning one image scans both.

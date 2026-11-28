@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@mantine/hooks";
-import { resolveClock } from "@/clocks/registry";
+import { resolveClock } from "@mode/clocks";
 import { useGluStore } from "@/store/gluStore";
 
 /** Length of the slide. Must match `clockGallery.module.css` (ADR 25). */

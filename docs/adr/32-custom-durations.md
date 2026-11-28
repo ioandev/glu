@@ -202,3 +202,13 @@ history: a second off-ladder value replaces the first.
   Three surfaces read it (ADR 21's takeover, ADR 07's clock treatment, ADR 18's
   alert edge); the first two are the reason for the transition and the third
   fires on entry, not on exit.
+
+
+## Amendment (2026-07-28, ADR 48) — in ISA, ± means one thing
+
+This ADR's "± means two different things" is a countdown rule. ISA has no
+length to choose, so ± has a single meaning there: while running or paused it
+shifts **elapsed** time — the "I forgot to start it" / "I forgot to pause it"
+verb — clamped at zero. Because `ranMs` is the metric ADR 14 bills and ADR 48
+records, ± edits exactly the number that will be logged. At idle it is a no-op
+and `AdjustRow` is not rendered, per ADR 37.

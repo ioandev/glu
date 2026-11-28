@@ -1,5 +1,5 @@
 /**
- * GLU's notification-only service worker (ADR 33).
+ * The notification-only service worker (ADR 33), shared by both apps (ADR 46).
  *
  * The entire contract: this file exists so Android Chrome can show the
  * session-end notification (`registration.showNotification()` — page-context
@@ -9,11 +9,18 @@
  * file's source. Anything added here beyond notification handling is an ADR,
  * not a tweak.
  *
- * Scope is the default `/glu/`, which deliberately does not cover the page at
- * `/glu`: notifications need a registration handle, not a controlled page.
- * That is why `matchAll` below must pass `includeUncontrolled` — without it
- * the click handler finds nothing and opens a second tab.
+ * Scope is the registering script's directory — `/glu/` or `/isa/` — which
+ * deliberately does not cover the page at the bare basePath: notifications
+ * need a registration handle, not a controlled page. That is why `matchAll`
+ * below must pass `includeUncontrolled` — without it the click handler finds
+ * nothing and opens a second tab. A static asset gets no basePath machinery,
+ * so the prefix below is read off the scope instead of being hand-written
+ * (ADR 46): one file, both apps, no third copy of the constant.
  */
+
+// "/glu/" or "/isa/" → "/glu" / "/isa" — the no-trailing-slash form, because
+// the page lives at the bare basePath and the slashed form 308s (ADR 04).
+const BASE = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 
 self.addEventListener("install", () => {
   // No cache to invalidate; new versions may activate immediately.
@@ -26,10 +33,8 @@ self.addEventListener("notificationclick", (event) => {
     self.clients
       .matchAll({ type: "window", includeUncontrolled: true })
       .then((clients) => {
-        const app = clients.find((client) => new URL(client.url).pathname.startsWith("/glu"));
-        // A static asset gets no basePath machinery — the prefix is hand-written,
-        // same rule as lib/api.ts.
-        return app ? app.focus() : self.clients.openWindow("/glu");
+        const app = clients.find((client) => new URL(client.url).pathname.startsWith(BASE));
+        return app ? app.focus() : self.clients.openWindow(BASE);
       }),
   );
 });

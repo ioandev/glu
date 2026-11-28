@@ -7,7 +7,7 @@ import { CONTACT_EMAIL } from "./en";
  * que es el que rige. Si una de sus afirmaciones deja de ser cierta, se arregla
  * el código, o este archivo junto con su fecha, nunca lo uno sin lo otro.
  */
-const UPDATED = "25 de julio de 2026";
+const UPDATED = "28 de julio de 2026";
 
 const sections: LegalSection[] = [
   {
@@ -38,9 +38,12 @@ const sections: LegalSection[] = [
     heading: "2. Quién es el responsable",
     body: (
       <p>
-        GLU es un proyecto personal y no comercial gestionado por Ioan Biticu,
-        servido en <code>ioan.dev/glu</code>. Para cualquier consulta o solicitud
-        sobre privacidad, escribe a{" "}
+        GLU e ISA son proyectos personales y no comerciales gestionados por Ioan
+        Biticu, servidos en <code>ioan.dev/glu</code> y <code>ioan.dev/isa</code>.
+        Esta política cubre ambos; son la misma app en dos formas —una cuenta
+        hacia atrás, la otra hacia arriba— y cada una guarda su propio registro
+        en tu dispositivo. Para cualquier consulta o solicitud sobre privacidad,
+        escribe a{" "}
         <LegalLink href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</LegalLink>.
       </p>
     ),
@@ -50,9 +53,11 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          GLU mantiene su estado en el <b>almacenamiento local</b> de tu
-          navegador, bajo una única clave versionada. Nunca se sube, y no hay
-          ningún sitio al que subirlo. Contiene:
+          Cada app mantiene su estado en el <b>almacenamiento local</b> de tu
+          navegador, bajo una única clave versionada propia: <code>glu:v2</code>{" "}
+          para GLU e <code>isa:v2</code> para ISA, de modo que ninguna puede leer
+          el registro de la otra. Nunca se sube, y no hay ningún sitio al que
+          subirlo. Cada una contiene:
         </p>
         <DataList
           items={[
@@ -92,19 +97,20 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          GLU no coloca cookies publicitarias, analíticas ni entre sitios. Las
-          únicas cookies que puede colocar son estrictamente necesarias y solo
-          existen si conectas Todoist:
+          Ninguna de las dos apps coloca cookies publicitarias, analíticas ni
+          entre sitios. Las únicas cookies que pueden colocar son estrictamente
+          necesarias y solo existen si conectas Todoist. Cada app tiene su propio
+          par, limitado a su propia ruta, y ninguna puede leer el de la otra:
         </p>
         <DataList
           items={[
             {
-              term: "glu_todoist",
+              term: "glu_todoist / isa_todoist",
               detail:
-                "Tus tokens de Todoist cifrados (sellados). httpOnly, para que los scripts de la página no puedan leerla; Secure y SameSite=Lax en producción; limitada a /glu. Se elimina cuando cierras sesión.",
+                "Tus tokens de Todoist cifrados (sellados). httpOnly, para que los scripts de la página no puedan leerla; Secure y SameSite=Lax en producción; limitada a /glu y a /isa respectivamente. Se elimina cuando cierras sesión.",
             },
             {
-              term: "glu_oauth_state",
+              term: "glu_oauth_state / isa_oauth_state",
               detail:
                 "Un valor antifalsificación de vida corta usado durante el inicio de sesión, válido diez minutos y descartado justo después.",
             },

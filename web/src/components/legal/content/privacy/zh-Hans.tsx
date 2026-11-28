@@ -7,7 +7,7 @@ import { CONTACT_EMAIL } from "./en";
  * authoritative English text in `en.tsx`. It must promise exactly what the
  * English promises; the shell renders the translation notice separately.
  */
-const updated = "2026年7月25日";
+const updated = "2026年7月28日";
 
 const sections: LegalSection[] = [
   {
@@ -28,7 +28,9 @@ const sections: LegalSection[] = [
     heading: "2. 谁负责",
     body: (
       <p>
-        GLU 是由 Ioan Biticu 运营的个人非商业项目，运行在 <code>ioan.dev/glu</code>。
+        GLU 和 ISA 是由 Ioan Biticu 运营的个人非商业项目，分别运行在 <code>ioan.dev/glu</code> 和{" "}
+        <code>ioan.dev/isa</code>。本政策同时适用于两者；它们是同一个应用的两种形态——
+        一个往下数，另一个往上走——而且各自把记录留在你的设备上。
         任何隐私相关的问题或请求，请发邮件到{" "}
         <LegalLink href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</LegalLink>。
       </p>
@@ -39,8 +41,10 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          GLU 把它的状态保存在你浏览器的 <b>localStorage</b> 里，放在一个带版本号的键下面。
-          它从不上传，而且也没有任何地方可以上传到。它包含：
+          每个应用都把自己的状态保存在你浏览器的 <b>localStorage</b> 里，
+          各自放在一个属于自己的带版本号的键下面——GLU 用 <code>glu:v2</code>，ISA 用{" "}
+          <code>isa:v2</code>，所以谁也读不到对方的记录。它从不上传，而且也没有任何地方可以上传到。
+          每一份都包含：
         </p>
         <DataList
           items={[
@@ -77,18 +81,19 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          GLU 不设置任何广告、分析或跨站 cookie。它可能设置的 cookie 只有严格必要的那些，
-          而且只在你连接 Todoist 时才存在：
+          两个应用都不设置任何广告、分析或跨站 cookie。它们可能设置的 cookie 只有严格必要的那些，
+          而且只在你连接 Todoist 时才存在。每个应用有自己的一对 cookie，作用域限定在各自的路径，
+          谁也读不到对方的：
         </p>
         <DataList
           items={[
             {
-              term: "glu_todoist",
+              term: "glu_todoist / isa_todoist",
               detail:
-                "你加密（密封）后的 Todoist 令牌。httpOnly，所以页面脚本读不到它；在生产环境中带 Secure 和 SameSite=Lax；作用域限定在 /glu。退出登录时清除。",
+                "你加密（密封）后的 Todoist 令牌。httpOnly，所以页面脚本读不到它；在生产环境中带 Secure 和 SameSite=Lax；作用域分别限定在 /glu 和 /isa。退出登录时清除。",
             },
             {
-              term: "glu_oauth_state",
+              term: "glu_oauth_state / isa_oauth_state",
               detail: "登录过程中使用的一个短时防伪造值，有效期十分钟，用完立即丢弃。",
             },
           ]}

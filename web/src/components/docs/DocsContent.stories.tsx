@@ -1,14 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, within } from "storybook/test";
 import { LegalPage } from "@/components/legal/LegalPage";
-import docsEn from "./content/en";
+import { buildDocs } from "./content/en";
 
 /*
  * The shell over the English manual rather than `DocsContent` (ADR 44): that is
  * now an `async` server component resolving the reader's language, and these
  * assertions are about English headings and the shared prose treatment.
  */
-const DocsContent = () => <LegalPage {...docsEn} />;
+// The story renders GLU's manual; ISA's chapters are covered by its e2e
+// suite, which reads them in the app they describe (ADR 49).
+const DocsContent = () => <LegalPage {...buildDocs("glu")} />;
 
 /**
  * ADR 29. As with the legal pages (ADR 26), the real gate here is the a11y

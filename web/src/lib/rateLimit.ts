@@ -120,29 +120,42 @@ export function createRateLimiter(options: RateLimitOptions): RateLimiter {
 /* -------------------------------------------------------------------------- */
 
 /**
- * ADR 24's resolution order, identical on both tiers:
+ * `CLIENT_IP_HEADER`, read exactly as `backend/config.ts` reads it: trimmed,
+ * lower-cased, `""` when unset (ADR 24 amendment, 2026-11-23).
+ */
+export function clientIpHeader(env: Record<string, string | undefined>): string {
+  return (env.CLIENT_IP_HEADER ?? "").trim().toLowerCase();
+}
+
+/**
+ * ADR 24's client key, as amended 2026-11-23 — identical on both tiers:
  *
- *   1. `X-Glu-Client-IP` — an explicit override, for a proxy that wants to
- *      state the client outright. Nothing sets it by default.
- *   2. `X-Real-IP` — what nginx-proxy sets, from `$remote_addr`. It is
- *      *assigned*, so a caller's own copy is replaced on every request.
- *   3. The **rightmost** `X-Forwarded-For` entry. nginx-proxy fills this
- *      header with `$proxy_add_x_forwarded_for`, which **appends** — so the
- *      leftmost entries are whatever the caller sent, and only the last one
- *      was written by the proxy.
- *   4. The socket peer.
+ * - **`CLIENT_IP_HEADER` set** (`trustedHeader`): that header names the client
+ *   and nothing else is read. It must be one the edge *assigns*, so a caller's
+ *   own copy never reaches us — on server-20, Cloudflare's `CF-Connecting-IP`.
+ *   A request without it did not come through that edge; it gets `fallback`,
+ *   which here is the one shared `"unknown"` bucket, never a header it wrote.
+ * - **Unset**: the **rightmost** `X-Forwarded-For` entry, then `fallback`.
+ *   Every common proxy **appends** to that header, so the leftmost entries are
+ *   whatever the caller sent and only the last one was written by the proxy.
  *
- * Rightmost and no further: if that entry is unparseable we fall to the socket
- * rather than walking left into caller-supplied values. Counting hops is
+ * What is deliberately gone: `X-Glu-Client-IP` and `X-Real-IP` as defaults.
+ * Both were honoured ahead of everything else, and both pass straight through
+ * a proxy that does not assign them — Cloudflare forwards them untouched and
+ * Traefik keeps a trusted peer's copy — so any visitor could name their own
+ * bucket and walk past the limit. A deployment that really does assign one of
+ * them says so with `CLIENT_IP_HEADER` (the e2e suite does, with
+ * `X-Glu-Client-IP`).
+ *
+ * Rightmost and no further: if that entry is unparseable we fall back rather
+ * than walking left into caller-supplied values. Counting hops is
  * deliberately not done here — a hop count that is one too high turns the
  * leftmost, attacker-written entry into the key, which is an outright bypass.
  */
-export function clientKey(headers: Headers, fallback: string): string {
-  const stated = normalizeIp(headers.get("x-glu-client-ip") ?? "");
-  if (stated) return stated;
-
-  const real = normalizeIp(headers.get("x-real-ip") ?? "");
-  if (real) return real;
+export function clientKey(headers: Headers, fallback: string, trustedHeader = ""): string {
+  if (trustedHeader) {
+    return normalizeIp(headers.get(trustedHeader) ?? "") || normalizeIp(fallback) || "unknown";
+  }
 
   const forwarded = headers.get("x-forwarded-for");
   if (forwarded) {

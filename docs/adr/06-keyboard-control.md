@@ -158,3 +158,11 @@ value is in the guards, and every guard above has a named test because
 - The backend has been displaced three times and is now unnumbered until
   scheduled — PLAN.md's original numbering has fully dissolved; the CLAUDE.md
   index is the living source of truth for what's next.
+
+
+## Amendment (2026-07-28, ADR 48) — the same four keys, two meanings
+
+The bindings do not change; what two of them *mean* does, and the shift lives
+entirely in the store. In ISA, `s` and `Ctrl+C` stop **and record** (Stop is
+the completion there), and `n` abandons the current run and restarts from zero,
+recording nothing. `p` is unchanged. The tooltips follow automatically.

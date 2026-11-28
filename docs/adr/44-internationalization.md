@@ -400,3 +400,23 @@ that can see it.
 The `Words` clock is the only design that could not be translated mechanically;
 it now carries six spelling tables, and a seventh language means a seventh table
 or a digit fallback for that locale.
+
+
+## Amendment (2026-07-28, ADR 49) — `{app}` and `buildDocs(mode)`
+
+Two apps ship from this catalog, so a brand-bearing string takes an ICU `{app}`
+argument rather than naming one of them (`backToGlu` became `backToApp`).
+Copy that is a *different claim* per app — the home/welcome/docs titles and
+descriptions, three welcome hero lines — gets its own `isa*` key instead;
+interpolation is for the same sentence, not for two sentences.
+
+The manual modules now export `buildDocs(mode)`: shared chapters written once,
+forked chapters branching inside, two gated out of ISA entirely. The
+same-session ×6 law gains a clause — **a shared chapter edited for one app must
+be read in the other before it ships**.
+
+`satisfies Messages` proves a translation has every *key* and nothing about
+what is inside it, which `{app}` made easy to get wrong; `locales.test.ts` now
+parses every message in all five translations and asserts argument parity with
+English, allowing a single-plural language to drop a *selector* but never a
+rendered value.

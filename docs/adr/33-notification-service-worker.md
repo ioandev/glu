@@ -206,3 +206,14 @@ without weakening what they guard.
 - iPadOS in-browser remains chime-only — recorded honestly in the manual
   rather than papered over; the installed-app path becomes *possible* and
   waits on real hardware.
+
+
+## Amendment (2026-07-28, ADRs 46/48) — one file, two scopes
+
+`sw.js` no longer hardcodes `/glu`: it reads its prefix off
+`self.registration.scope`, so the one file serves `/glu/` and `/isa/` alike.
+Both apps register it — ISA through a registration-only component, with no
+alert stack behind it (owner decision), which keeps the two apps' install
+stories identical. **The law is unchanged and restated**: notification handling
+only, no `fetch` listener ever, asserted against this file's source by both e2e
+suites.

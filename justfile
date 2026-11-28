@@ -31,6 +31,17 @@ dev:
     just web dev &
     wait
 
+# The ISA app (ADR 46): Next on :3100 under /isa, the same API on :4000 — one
+# backend process serves both mounts, so don't run this alongside `just dev`
+# (they'd race for :4000; use `just web dev-isa` alone against a running API).
+dev-isa:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    trap 'kill 0' EXIT
+    just backend dev &
+    just web dev-isa &
+    wait
+
 # Build both packages — the Next standalone bundle and backend/dist.
 build:
     just web build
@@ -49,6 +60,10 @@ lint:
 # Run the e2e suite (builds first). Extra flags are passed through.
 e2e *ARGS:
     just web e2e {{ARGS}}
+
+# The ISA e2e suite (ADR 48) — a separate build, so a separate run.
+e2e-isa *ARGS:
+    just web e2e-isa {{ARGS}}
 
 # The pre-push check, not the inner loop — this takes minutes.
 

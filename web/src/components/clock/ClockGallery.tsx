@@ -3,14 +3,12 @@
 import { useRef } from "react";
 import { ActionIcon } from "@mantine/core";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
-import { resolveClock } from "@/clocks/registry";
-import { useCountdown } from "@/hooks/useCountdown";
+import { resolveClock } from "@mode/clocks";
+import { useClockFrame } from "@mode/frame";
 import { useGluStore } from "@/store/gluStore";
 import classes from "./clockGallery.module.css";
 import takeoverClasses from "./takeover.module.css";
-import { TakeoverOverlay } from "./TakeoverOverlay";
 import { useClockFlip } from "./useClockFlip";
-import { useTakeover } from "./useTakeover";
 
 /** Pointer travel before a drag counts as a flip (ADR 08). */
 export const SWIPE_THRESHOLD_PX = 40;
@@ -41,8 +39,13 @@ export function ClockGallery() {
   const activeClockId = useGluStore((s) => s.activeClockId);
   const showSessionOnClock = useGluStore((s) => s.showSessionOnClock);
   const session = useGluStore((s) => s.day.sessions.length);
-  const runId = useGluStore((s) => s.runId);
-  const { remainingMs, seconds, totalMs, status } = useCountdown();
+
+  /**
+   * ADR 48: one call, one tick, whichever app this build is. The mode module
+   * owns the props shape (`remainingMs`+`totalMs` vs `elapsedMs`) and ADR 21's
+   * takeover, so everything below is the same gallery in both.
+   */
+  const frame = useClockFrame();
 
   const clock = resolveClock(activeClockId);
   const start = useRef<{ x: number; y: number } | null>(null);
@@ -54,11 +57,14 @@ export function ClockGallery() {
 
   // ADR 21: during the takeover the clock's container rides above the overlay,
   // which is what makes "everything except the clock" literal.
-  const takeover = useTakeover(status, seconds, runId);
+  const takeover = {
+    phase: frame.takeoverPhase,
+    covered: frame.takeoverCovered,
+    onOverlayPress: frame.onTakeoverPress,
+  };
 
-  /** Both layers render from the same props — identical by construction. */
+  /** Both layers render from the same instant — identical by construction. */
   const layer = (id: string, role: "entering" | "leaving") => {
-    const Clock = resolveClock(id).component;
     return (
       // The key is the flip counter: remounting is what replays a one-shot CSS
       // animation, and `flipSeq === 0` is what keeps first paint from sliding.
@@ -69,27 +75,14 @@ export function ClockGallery() {
         data-direction={direction}
         data-animate={flipSeq > 0 ? "" : undefined}
       >
-        <Clock
-          // Milliseconds, so the geometry moves every frame; the takeover below
-          // still reads the ceiling-rounded second the digits show (ADR 21).
-          remainingMs={remainingMs}
-          totalMs={totalMs}
-          session={session}
-          showSession={showSessionOnClock}
-          state={status}
-        />
+        {frame.renderClock(id, session, showSessionOnClock)}
       </div>
     );
   };
 
   return (
     <div className={classes.gallery} data-takeover={takeover.phase}>
-      <TakeoverOverlay
-        phase={takeover.phase}
-        reducedMotion={takeover.reducedMotion}
-        originRef={slotRef}
-        onPress={takeover.onOverlayPress}
-      />
+      {frame.renderTakeoverOverlay(slotRef)}
       <ActionIcon
         className={classes.chevron}
         variant="subtle"

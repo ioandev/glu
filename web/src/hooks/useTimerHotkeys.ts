@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useHotkeys } from "@mantine/hooks";
 import { stopAlertSound } from "@/lib/alertSounds";
+import { IS_OPEN_TIMER } from "@/lib/appMode";
 import { useGluStore } from "@/store/gluStore";
 
 /**
@@ -43,7 +44,7 @@ export function useTimerHotkeys() {
       // kills copy.
       if ((window.getSelection()?.toString() ?? "") !== "") return;
       event.preventDefault();
-      stopAlertSound();
+      if (!IS_OPEN_TIMER) stopAlertSound();
       stop();
     };
     window.addEventListener("keydown", onKeyDown);
@@ -55,8 +56,9 @@ function guard(event: KeyboardEvent | undefined, action: () => void) {
   // A held key must not machine-gun the action.
   if (event?.repeat) return;
   // ADR 40: a transport key is an acknowledgment, exactly like the button —
-  // whichever surface the user reaches for, a sound in flight stops.
-  stopAlertSound();
+  // whichever surface the user reaches for, a sound in flight stops. ISA has
+  // no alerts to acknowledge (ADR 48).
+  if (!IS_OPEN_TIMER) stopAlertSound();
   action();
 }
 

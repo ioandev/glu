@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
+import { APP_BASE_PATH, APP_NAME, IS_OPEN_TIMER } from "@/lib/appMode";
 import { OG_LOCALE, type Locale } from "@/lib/locale";
 import en from "@/locales/en";
 
@@ -28,14 +29,21 @@ import en from "@/locales/en";
 export const SITE_ORIGIN = "https://ioan.dev";
 
 /**
- * Mirrors `basePath` in `next.config.ts`, and has to, because **hand-written
- * metadata URLs never get the basePath**. That is the same rule that keeps an
- * `icons` key out of the root layout (ADR 01 / ADR 04): the App Router *file
- * conventions* apply the prefix, a string in a `Metadata` object does not.
+ * The build's own `basePath`, needed here because **hand-written metadata URLs
+ * never get the basePath**. That is the same rule that keeps an `icons` key
+ * out of the root layout (ADR 01 / ADR 04): the App Router *file conventions*
+ * apply the prefix, a string in a `Metadata` object does not. Since ADR 46 it
+ * derives from the app mode instead of mirroring `next.config.ts` by hand.
  */
-export const BASE_PATH = "/glu";
+export const BASE_PATH = APP_BASE_PATH;
 
-export const SITE_NAME = "GLU";
+/**
+ * The app's own name (ADR 49). Two apps ship from this codebase and they carry
+ * **two names** — GLU counts down at `/glu`, ISA counts up at `/isa`. Only
+ * what the user reads forks: the repo, the tokens, the images and the logs are
+ * all still GLU.
+ */
+export const SITE_NAME = APP_NAME;
 
 /**
  * `metadataBase` **includes the basePath**, and that is load-bearing.
@@ -64,6 +72,14 @@ export type SiteRoute = "/" | "/welcome" | "/privacy" | "/terms" | "/docs";
 export function absoluteUrl(route: SiteRoute): string {
   return route === "/" ? `${SITE_ORIGIN}${BASE_PATH}` : `${SITE_ORIGIN}${BASE_PATH}${route}`;
 }
+
+/**
+ * Resolves the one ICU argument the shared documents' descriptions take
+ * (ADR 49). `PAGE_META.description` is contracted to be *the sentence the page
+ * shows* — the manifest and the root layout's defaults both take it literally,
+ * and neither runs a formatter — so a raw `{app}` here would ship as text.
+ */
+const named = (message: string) => message.replaceAll("{app}", APP_NAME);
 
 export interface PageCopy {
   /**
@@ -97,12 +113,12 @@ export interface PageCopy {
  * card blurb is written for a 1200×630 rectangle, so it is allowed to be a
  * sentence rather than a summary; they say the same thing at different widths.
  */
-export const PAGE_META: Record<SiteRoute, PageCopy> = {
+const GLU_PAGE_META: Record<SiteRoute, PageCopy> = {
   "/": {
     description: en.meta.homeDescription,
     heading: "Pomodoro and focus timer",
     blurb:
-      "Eighteen clock designs, environment tracking, and a session record that never leaves your device.",
+      "Dozens of clock designs, environment tracking, and a session record that never leaves your device.",
     imageAlt: "GLU — a tablet-first pomodoro and focus timer",
   },
   /**
@@ -119,7 +135,7 @@ export const PAGE_META: Record<SiteRoute, PageCopy> = {
   },
   "/privacy": {
     title: "Privacy Policy",
-    description: en.meta.privacyDescription,
+    description: named(en.meta.privacyDescription),
     heading: "Privacy Policy",
     blurb:
       "No accounts, no analytics, no server copy. Your history stays on the device you focused on.",
@@ -127,7 +143,7 @@ export const PAGE_META: Record<SiteRoute, PageCopy> = {
   },
   "/terms": {
     title: "Terms of Service",
-    description: en.meta.termsDescription,
+    description: named(en.meta.termsDescription),
     heading: "Terms of Service",
     blurb: "A free personal focus timer, provided as-is. Your Todoist account stays yours.",
     imageAlt: "GLU — Terms of Service",
@@ -142,8 +158,59 @@ export const PAGE_META: Record<SiteRoute, PageCopy> = {
   },
 };
 
+/**
+ * ISA's table (ADR 49). A second app, so a second set of claims — not a
+ * reworded first set. What differs is the promise: nothing here says "pick a
+ * length" or "runs out", because ISA does neither.
+ */
+const ISA_PAGE_META: Record<SiteRoute, PageCopy> = {
+  "/": {
+    description: en.meta.isaHomeDescription,
+    heading: "An open-ended focus timer",
+    blurb:
+      "Dozens of clock designs, environment tracking, and a session record that never leaves your device.",
+    imageAlt: "ISA — a tablet-first open-ended focus timer",
+  },
+  "/welcome": {
+    title: "A timer that runs as long as the work does",
+    description: en.meta.isaWelcomeDescription,
+    heading: "As long as the work takes",
+    blurb: "Press start, do the work, stop when you are done. No account, no sign-up.",
+    imageAlt: "ISA — a timer that runs as long as the work does",
+  },
+  "/privacy": {
+    title: "Privacy Policy",
+    description: named(en.meta.privacyDescription),
+    heading: "Privacy Policy",
+    blurb:
+      "No accounts, no analytics, no server copy. Your history stays on the device you focused on.",
+    imageAlt: "ISA — Privacy Policy",
+  },
+  "/terms": {
+    title: "Terms of Service",
+    description: named(en.meta.termsDescription),
+    heading: "Terms of Service",
+    blurb: "A free personal focus timer, provided as-is. Your Todoist account stays yours.",
+    imageAlt: "ISA — Terms of Service",
+  },
+  "/docs": {
+    title: "How ISA works",
+    description: en.meta.isaDocsDescription,
+    heading: "How ISA works",
+    blurb:
+      "The manual: the timer and its shortcuts, the clock gallery, and the Todoist connection.",
+    imageAlt: "ISA — how the app works",
+  },
+};
+
+export const PAGE_META: Record<SiteRoute, PageCopy> = IS_OPEN_TIMER
+  ? ISA_PAGE_META
+  : GLU_PAGE_META;
+
 /** The home route's `<title>`, used as the layout's `title.default`. */
-export const SITE_TITLE = "GLU — pomodoro and focus timer";
+export const SITE_TITLE = IS_OPEN_TIMER
+  ? "ISA — an open-ended focus timer"
+  : "GLU — pomodoro and focus timer";
 
 /**
  * The card/site facts that never vary by route.
@@ -164,14 +231,29 @@ export function ogSite(locale: Locale) {
   return { ...OG_SITE, locale: OG_LOCALE[locale] };
 }
 
-/** The `meta` catalog keys, by route — the one place the mapping is written. */
-const META_KEYS = {
-  "/": { title: "homeTitle", description: "homeDescription" },
-  "/welcome": { title: "welcomeTitle", description: "welcomeDescription" },
-  "/privacy": { title: "privacyTitle", description: "privacyDescription" },
-  "/terms": { title: "termsTitle", description: "termsDescription" },
-  "/docs": { title: "docsTitle", description: "docsDescription" },
-} as const;
+/**
+ * The `meta` catalog keys, by route — the one place the mapping is written.
+ *
+ * Three routes fork per app (ADR 49): what the app *is*, its pitch and its
+ * manual are different claims, not the same claim renamed. Privacy and Terms
+ * are shared and take `{app}` instead, because they are one operator's
+ * undertaking about one service (see the ADR).
+ */
+const META_KEYS = IS_OPEN_TIMER
+  ? ({
+      "/": { title: "isaHomeTitle", description: "isaHomeDescription" },
+      "/welcome": { title: "isaWelcomeTitle", description: "isaWelcomeDescription" },
+      "/privacy": { title: "privacyTitle", description: "privacyDescription" },
+      "/terms": { title: "termsTitle", description: "termsDescription" },
+      "/docs": { title: "isaDocsTitle", description: "isaDocsDescription" },
+    } as const)
+  : ({
+      "/": { title: "homeTitle", description: "homeDescription" },
+      "/welcome": { title: "welcomeTitle", description: "welcomeDescription" },
+      "/privacy": { title: "privacyTitle", description: "privacyDescription" },
+      "/terms": { title: "termsTitle", description: "termsDescription" },
+      "/docs": { title: "docsTitle", description: "docsDescription" },
+    } as const);
 
 /** Same rule as `OG_SITE`: without this on the page, the card falls back to `summary`. */
 export const TWITTER_CARD = "summary_large_image" as const;
@@ -213,11 +295,13 @@ export async function pageMetadata(route: SiteRoute): Promise<Metadata> {
   const t = await getTranslations("meta");
   const keys = META_KEYS[route];
   const url = absoluteUrl(route);
-  const description = t(keys.description);
+  // `{app}` is supplied everywhere and consumed only by the shared documents'
+  // strings (ADR 49); an unused ICU argument is inert.
+  const description = t(keys.description, { app: APP_NAME });
 
   // The home route has no `title` of its own — the layout's `title.default` is
   // already this page's title, and one here would run through the template.
-  const title = route === "/" ? {} : { title: t(keys.title) };
+  const title = route === "/" ? {} : { title: t(keys.title, { app: APP_NAME }) };
 
   return {
     ...title,

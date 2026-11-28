@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import classes from "./legal.module.css";
+import { APP_NAME } from "@/lib/appMode";
 
 export interface LegalSection {
   heading: string;
@@ -46,7 +47,7 @@ export function LegalPage({ title, updated, intro, sections, notice }: LegalPage
             <p className={classes.updated}>{t("lastUpdated", { date: updated })}</p>
           </div>
           <Link href="/" className={classes.footerLink}>
-            {t("backToGlu")}
+            {t("backToApp", { app: APP_NAME })}
           </Link>
         </header>
 

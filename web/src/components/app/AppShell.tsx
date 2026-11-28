@@ -12,10 +12,12 @@ import { PresetRow } from "@/components/timer/PresetRow";
 import { TodoistPanel } from "@/components/todoist/TodoistPanel";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useTimerHotkeys } from "@/hooks/useTimerHotkeys";
-import { useSessionAlerts } from "@/hooks/useSessionAlerts";
 import { useWakeLock } from "@/hooks/useWakeLock";
+import { IS_OPEN_TIMER } from "@/lib/appMode";
 import { useGluStore } from "@/store/gluStore";
 import { useTodoistAuth } from "@/store/todoistAuth";
+import { CountdownAlerts } from "./CountdownAlerts";
+import { NotificationWorker } from "./NotificationWorker";
 import { TimerPanel } from "./TimerPanel";
 import classes from "./AppShell.module.css";
 
@@ -31,7 +33,6 @@ export function AppShell() {
     always: useGluStore((s) => s.stayAwakeAlways),
     whileRunning: useGluStore((s) => s.stayAwakeWhileRunning),
   });
-  useSessionAlerts(status, useGluStore((s) => s.total));
 
   // One status fetch for the whole app; every Todoist surface observes the
   // same store from here on (ADR 19).
@@ -42,6 +43,10 @@ export function AppShell() {
 
   return (
     <div className={classes.shell}>
+      {/* ADR 48: nothing arrives at a scheduled moment in ISA, so the alert
+          stack is GLU's alone — but both apps register the notification-only
+          worker (ADR 33), so the install story is the same on either. */}
+      {IS_OPEN_TIMER ? <NotificationWorker /> : <CountdownAlerts />}
       <div className={classes.cornerToggle}>
         <HeaderDrawer />
       </div>
@@ -58,7 +63,10 @@ export function AppShell() {
             </>
           ) : null}
         </div>
-        <div className={classes.presets}>{hydrated ? <PresetRow /> : null}</div>
+        {/* ISA has no length to choose (ADR 48). */}
+        {IS_OPEN_TIMER ? null : (
+          <div className={classes.presets}>{hydrated ? <PresetRow /> : null}</div>
+        )}
         <div className={classes.controls}>{hydrated ? <TimerPanel /> : null}</div>
       </section>
 

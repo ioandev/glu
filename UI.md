@@ -6,6 +6,26 @@ element on the page, how I want it structured, and what is fixed vs. open.
 Functional truth lives in `docs/adr/` (referenced as ADR NN); if this brief
 and an ADR disagree, the ADR wins and this file gets fixed.
 
+**This brief describes GLU. ISA — the same page, served at `ioan.dev/isa`,
+whose timer counts up (ADRs 46–50) — wears every layout below unchanged.**
+Only four things differ, and they are all subtractions or re-readings:
+
+- **No preset row.** There is no length to choose, so the row above the clock
+  is not rendered at all (not disabled — ADR 37's law).
+- **± is a correction, not a choice**, and it appears **only during a run**:
+  it shifts the elapsed time for the times you started late or forgot to
+  pause. At idle there is nothing to correct and the row is absent.
+- **No final-countdown takeover** (ADR 21 is a statement about time left) and
+  **no Alerts section in Settings** (nothing arrives on a schedule).
+- **A different clock roster** — ISA's forty open faces (ADR 47), drawn
+  against a cycle rather than a total. `CLOCK_COUNT` still names the size,
+  per build.
+
+Stop is ISA's completion: a run counts when you press it, provided it lasted
+at least Settings' *Minimum time to log*. Everything else on this page — the
+gallery, the chips, the session strip, the drawer, the Todoist half, the two
+canvases — is the same in both apps.
+
 ## The two canvases
 
 - **Tablet** (~1180 px landscape, breakpoint ≥ 48em): everything on one

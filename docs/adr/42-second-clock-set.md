@@ -144,3 +144,13 @@ that counts is a comment that goes stale.
       `CLOCK_COUNT` is the single source and the registry test enforces
       completeness instead.
 - [x] `just web test`, `just web lint` and `just web build` are green.
+
+
+## Amendment (2026-07-28, ADR 47) — the law now covers two rosters
+
+`CLOCK_COUNT = CLOCKS.length` is joined by
+`OPEN_CLOCK_COUNT = OPEN_CLOCKS.length` for ISA's roster (ADR 47), and the app
+reads whichever its build's `@mode/clocks` alias hands it. The rule is
+unchanged and now applies twice: the size is derived, never written down, and
+the completeness test asserts every design module in its folder is registered
+exactly once.

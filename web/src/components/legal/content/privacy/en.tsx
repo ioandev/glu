@@ -7,7 +7,7 @@ import type { DocumentContent } from "@/components/docs/content/types";
  * `UPDATED`, never one without the other.
  */
 export const CONTACT_EMAIL = "ioanb7code@gmail.com";
-export const UPDATED = "25 July 2026";
+export const UPDATED = "28 July 2026";
 
 const sections: LegalSection[] = [
   {
@@ -15,8 +15,8 @@ const sections: LegalSection[] = [
     body: (
       <ul>
         <li>
-          GLU has no accounts, no database, and no analytics. There is no server-side
-          record of you.
+          Neither GLU nor ISA has accounts, a database, or analytics. There is no
+          server-side record of you.
         </li>
         <li>
           Your focus history — sessions, durations, environment toggles — is stored in
@@ -34,8 +34,11 @@ const sections: LegalSection[] = [
     heading: "2. Who is responsible",
     body: (
       <p>
-        GLU is a personal, non-commercial project operated by Ioan Biticu, served at{" "}
-        <code>ioan.dev/glu</code>. For any privacy question or request, email{" "}
+        GLU and ISA are personal, non-commercial projects operated by Ioan Biticu,
+        served at <code>ioan.dev/glu</code> and <code>ioan.dev/isa</code>. This policy
+        covers both; they are the same app in two shapes — one counts down, the other
+        counts up — and each keeps its own record on your device. For any privacy
+        question or request, email{" "}
         <LegalLink href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</LegalLink>.
       </p>
     ),
@@ -45,9 +48,10 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          GLU keeps its state in your browser&rsquo;s <b>local storage</b>, under a single
-          versioned key. It is never uploaded, and there is nowhere for it to be uploaded
-          to. It holds:
+          Each app keeps its state in your browser&rsquo;s <b>local storage</b>, under a
+          single versioned key of its own — <code>glu:v2</code> for GLU and{" "}
+          <code>isa:v2</code> for ISA, so neither can read the other&rsquo;s record. It is
+          never uploaded, and there is nowhere for it to be uploaded to. Each holds:
         </p>
         <DataList
           items={[
@@ -87,18 +91,20 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          GLU sets no advertising, analytics, or cross-site cookies. The only cookies it
-          can set are strictly necessary and only exist if you connect Todoist:
+          Neither app sets advertising, analytics, or cross-site cookies. The only
+          cookies they can set are strictly necessary and only exist if you connect
+          Todoist. Each app has its own pair, scoped to its own path, and neither can
+          read the other&rsquo;s:
         </p>
         <DataList
           items={[
             {
-              term: "glu_todoist",
+              term: "glu_todoist / isa_todoist",
               detail:
-                "Your encrypted (sealed) Todoist tokens. httpOnly, so page scripts cannot read it; Secure and SameSite=Lax in production; scoped to /glu. Cleared when you log out.",
+                "Your encrypted (sealed) Todoist tokens. httpOnly, so page scripts cannot read it; Secure and SameSite=Lax in production; scoped to /glu and /isa respectively. Cleared when you log out.",
             },
             {
-              term: "glu_oauth_state",
+              term: "glu_oauth_state / isa_oauth_state",
               detail:
                 "A short-lived anti-forgery value used during login, valid for ten minutes and discarded immediately after.",
             },

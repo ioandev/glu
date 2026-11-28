@@ -3,6 +3,32 @@
 - Status: Implemented (deviations noted)
 - Date: 2026-07-25
 
+- Amendment (2026-11-23, security review): **decision 3's rules 1 and 2 are
+  gone, and a deployment names the one header its edge assigns in
+  `CLIENT_IP_HEADER`.** On server-20 (Cloudflare → ServiceLB → Traefik, which
+  replaced nginx-proxy) nothing assigns `X-Glu-Client-IP` or `X-Real-IP`:
+  Cloudflare forwards a visitor's copy untouched, and Traefik — which trusts
+  Cloudflare's ranges and the pod CIDR so the forwarded chain survives — keeps
+  it. Reading them first let any visitor name their own bucket on both tiers
+  (one new header value per request walks past every limit), and with no
+  forged header every visitor shared Traefik's `X-Real-IP`, the internal
+  10.42.x ServiceLB address. The order is now, identically on both tiers:
+  `CLIENT_IP_HEADER` set → that header **alone**, and a request missing it
+  keys to the TCP peer (api) or one shared `"unknown"` bucket (web), never to
+  a header it wrote; unset → rightmost `X-Forwarded-For` → socket, which is
+  what nginx-proxy as the edge already produced through rule 3. server-20 sets
+  `CLIENT_IP_HEADER=CF-Connecting-IP` on glu-api and glu-web: Cloudflare
+  overwrites any client copy, and its Cloudflare-only firewall plus
+  Authenticated Origin Pulls with its own CA mean nothing else reaches
+  Traefik. Still no hop counting — the variable names a header, not a hop.
+  The e2e suite keeps its per-test identity because `playwright.config.ts`
+  starts `next start` with `CLIENT_IP_HEADER=x-glu-client-ip`; a run against
+  a deployed `E2E_BASE_URL` now shares one real-IP bucket, by design.
+  "Committed to" below is amended the same way: the deployment contract is
+  `CLIENT_IP_HEADER`, not `X-Glu-Client-IP`. Pinned by
+  `backend/security.test.ts` ("client identity") and
+  `web/src/lib/rateLimit.test.ts`.
+
 - Deviation (implementation): **the web tier has no socket fallback of its
   own, and needs none.** The outline assumed rule 3 (the socket peer) would be
   readable here as it is in Express; a Next proxy sees headers and nothing

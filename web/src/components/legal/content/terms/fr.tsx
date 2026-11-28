@@ -8,18 +8,19 @@ import { CONTACT_EMAIL } from "../privacy/en";
  * `CONTACT_EMAIL` is imported rather than repeated: the address is not
  * translatable and there is one source for it.
  */
-const UPDATED = "25 juillet 2026";
+const UPDATED = "28 juillet 2026";
 
 const sections: LegalSection[] = [
   {
-    heading: "1. Qui exploite GLU",
+    heading: "1. Qui exploite GLU et ISA",
     body: (
       <p>
-        GLU (le «&#8239;Service&#8239;») est un projet personnel et non commercial
-        exploité par Ioan Biticu («&#8239;je&#8239;», «&#8239;moi&#8239;») à l’adresse{" "}
-        <code>ioan.dev/glu</code>. C’est un minuteur pomodoro et un suivi de concentration
-        pensés d’abord pour la tablette, offerts gratuitement et construits au grand jour.
-        Vous pouvez me joindre à{" "}
+        GLU et ISA (le «&#8239;Service&#8239;») sont un projet personnel et non commercial
+        exploité par Ioan Biticu («&#8239;je&#8239;», «&#8239;moi&#8239;») aux adresses{" "}
+        <code>ioan.dev/glu</code> et <code>ioan.dev/isa</code>. Ce sont deux minuteurs de
+        concentration pensés d’abord pour la tablette — l’un en décompte pomodoro, l’autre
+        sans durée fixée —, offerts gratuitement et construits au grand jour. Les
+        présentes Conditions s’appliquent aux deux. Vous pouvez me joindre à{" "}
         <LegalLink href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</LegalLink>.
       </p>
     ),
@@ -150,9 +151,10 @@ const sections: LegalSection[] = [
         <LegalLink href="https://github.com/ioandev/glu">GitHub</LegalLink> sous la licence
         Apache 2.0, et les licences des composants tiers dont il dépend sont énumérées
         dans le dépôt. Ces termes de licence régissent le <i>code</i>&#8239;; les
-        présentes Conditions régissent votre usage du <i>service hébergé</i>. Le nom GLU,
-        son contenu rédactionnel et son design sont les miens&#8239;; le nom et le logo de
-        Todoist appartiennent à Doist et sont utilisés pour identifier l’intégration.
+        présentes Conditions régissent votre usage du <i>service hébergé</i>. Les noms GLU
+        et ISA, leur contenu rédactionnel et leur design sont les miens&#8239;; le nom et
+        le logo de Todoist appartiennent à Doist et sont utilisés pour identifier
+        l’intégration.
       </p>
     ),
   },

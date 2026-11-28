@@ -6,7 +6,7 @@ import { CONTACT_EMAIL } from "../privacy/en";
  * Die Nutzungsbedingungen auf Deutsch — eine Übersetzung des englischen
  * Originals (ADR 44), das maßgeblich bleibt.
  */
-const UPDATED_DE = "25. Juli 2026";
+const UPDATED_DE = "28. Juli 2026";
 
 const sections: LegalSection[] = [
   {
@@ -15,7 +15,8 @@ const sections: LegalSection[] = [
       <p>
         GLU (der „Dienst“) ist ein persönliches, nicht-kommerzielles Projekt,
         betrieben von Ioan Biticu („ich“, „mir“, „mich“) unter{" "}
-        <code>ioan.dev/glu</code>. Es ist ein Pomodoro- und Fokus-Tracker, zuerst für
+        <code>ioan.dev/glu</code> und <code>ioan.dev/isa</code>. Diese Bedingungen
+        gelten für beide. Es ist ein Pomodoro- und Fokus-Tracker, zuerst für
         Tablets gedacht, kostenlos angeboten und offen entwickelt. Du erreichst mich
         unter <LegalLink href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</LegalLink>.
       </p>

@@ -18,9 +18,24 @@ install:
 dev PORT="3000":
     npx next dev -p {{PORT}}
 
+# The ISA build of the same app (ADR 46) — open http://localhost:<PORT>/isa .
+# Its build lives in .next-isa/ (per-mode distDir), so the two modes never
+# poison each other's cache and can even run at once on different ports. The
+# API needs no isa variant: one process serves both mounts.
+dev-isa PORT="3100":
+    NEXT_PUBLIC_APP_MODE=isa npx next dev -p {{PORT}}
+
 # Production build (`output: 'standalone'` — see next.config.ts).
 build:
     npm run build
+
+# Production build of the ISA mode (outputs to .next-isa/).
+build-isa:
+    NEXT_PUBLIC_APP_MODE=isa npm run build
+
+# Serve the ISA production build — the env must match the build it serves.
+start-isa PORT="3100":
+    NEXT_PUBLIC_APP_MODE=isa npx next start -p {{PORT}}
 
 # Serve the production build. Run `just web build` first.
 start PORT="3000":
@@ -63,6 +78,10 @@ build-storybook:
 e2e *ARGS:
     npm run test:e2e -- {{ARGS}}
 
+# The ISA suite (ADR 48) — its own build, on :3211, over e2e-isa/.
+e2e-isa *ARGS:
+    npm run test:e2e:isa -- {{ARGS}}
+
 # The same suite in Playwright's UI mode.
 e2e-ui:
     npm run test:e2e:ui
@@ -97,4 +116,4 @@ docker-run TAG="glu-web:dev" PORT="3000":
 
 # Drop this package's build outputs.
 clean:
-    rm -rf .next storybook-static playwright-report test-results
+    rm -rf .next .next-isa storybook-static playwright-report test-results

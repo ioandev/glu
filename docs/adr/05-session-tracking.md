@@ -210,3 +210,14 @@ skipping its tests.
   is the recorded mitigation if the trade ever hurts.
 - The left half gains its final planned occupant; the layout contract is now
   fully allocated except the reserved Todoist area.
+
+
+## Amendment (2026-07-28, ADR 48) — "only `finished` counts" is a countdown law
+
+In ISA (`/isa`) there is no zero to reach, so **`stop()` is the recorder**: a
+run the user ends is the run that happened, and its `SessionRecord.durationMs`
+is `event.ranMs` — the time actually run — rather than a planned `total` ISA
+never had. The floor is ADR 28's "Minimum time to log", the same number that
+already decides whether a run earns a Todoist comment: below it, no dot and no
+comment. `restart()` (`n`) still records nothing, which makes it the one way to
+throw a run away. GLU is unchanged: there, only `finished` records.

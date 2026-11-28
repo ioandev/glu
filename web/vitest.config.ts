@@ -19,7 +19,14 @@ const dirname =
  */
 export default defineConfig({
   resolve: {
-    alias: { "@": path.join(dirname, "src") },
+    alias: {
+      // Pinned to GLU: both rosters have their own suites that import their
+      // registry directly, and the ISA-mode store tests mock `appMode` rather
+      // than swapping the bundle (ADR 48).
+      "@mode/clocks": path.join(dirname, "src/clocks/mode/countdown.ts"),
+      "@mode/frame": path.join(dirname, "src/clocks/mode/countdownFrame.tsx"),
+      "@": path.join(dirname, "src"),
+    },
   },
   test: {
     projects: [

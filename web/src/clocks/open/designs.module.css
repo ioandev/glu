@@ -1,0 +1,15 @@
+/* Shared primitives for the OPEN roster's designs (ADR 47). Deliberately
+   minimal: the forty modules style themselves inline (their geometry is
+   per-design anyway), and what belongs here is only what every card wants —
+   the mono numerals and a dim treatment. Sizes stay in container units, same
+   law as the countdown roster (ADR 07). */
+
+.mono {
+  font-family: var(--glu-font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+.dim {
+  opacity: 0.45;
+}

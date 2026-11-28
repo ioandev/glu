@@ -309,3 +309,15 @@ stacking verification against blend-mode clocks are the real day.
 - The settings pencil grows again (opt-out/threshold) — ADR 19's future
   amendment queue is now five items, which is healthy: the surface exists,
   the demands are enumerated, none of them block anything.
+
+
+## Amendment (2026-07-28, ADR 48) — countdown-only, and structurally so
+
+The takeover is a statement about *time left*, and ISA has none — so it does
+not exist there. `useTakeover` and `TakeoverOverlay` moved out of
+`ClockGallery` into the countdown half of ADR 48's mode seam
+(`clocks/mode/countdownFrame.tsx`), which is what makes the feature **absent
+from the ISA bundle** rather than merely unreachable; the open half answers
+"never covered" so the gallery needs no second structure. The hook still reads
+the same `useCountdown` instance the clocks do, which is the property that kept
+the flood and the digits from disagreeing by a frame.

@@ -1,16 +1,24 @@
 import type { PersistStorage, StorageValue } from "zustand/middleware";
+import { BLOB_PREFIX } from "@/lib/appMode";
 
 /**
- * GLU's persisted blob lives under a **versioned key** (`glu:v1`, `glu:v2`, …)
+ * The persisted blob lives under a **versioned key** (`glu:v1`, `glu:v2`, …)
  * because that is the contract ADRs 02 and 05 wrote down. Zustand's `persist`
  * middleware wants a single key and carries its own `version` inside the value,
  * so this adapter bridges the two: reads fall back through older keys (which is
  * what lets a v1 blob migrate in place), writes always land on the current key
  * and delete the superseded ones.
+ *
+ * The prefix is the app mode (ADR 46): ISA's blob is `isa:v2`, deliberately at
+ * the **same version** — the schema is identical, so both apps share one
+ * `migrate`, one `merge` and one `enteredBefore()`. localStorage is
+ * origin-scoped, so the prefix is the only wall between the two apps' state;
+ * a `glu:*` key is invisible at `/isa` by construction, which keeps ADR 31's
+ * "possessing a blob is proof of a prior visit" true per app.
  */
 export const CURRENT_BLOB_VERSION = 2;
 
-export const blobKey = (version: number) => `glu:v${version}`;
+export const blobKey = (version: number) => `${BLOB_PREFIX}:v${version}`;
 
 /** Newest first — the read order. */
 const KNOWN_KEYS = Array.from({ length: CURRENT_BLOB_VERSION }, (_, i) =>

@@ -6,7 +6,7 @@ const messages = {
     sectionAriaLabel: "Paramètres de langue",
     label: "Langue",
     description:
-      "La langue dans laquelle GLU s’affiche. « Automatique » suit la langue demandée par votre navigateur.",
+      "La langue dans laquelle {app} s’affiche. « Automatique » suit la langue demandée par votre navigateur.",
     automatic: "Automatique",
   },
 
@@ -28,7 +28,7 @@ const messages = {
     screenTitle: "Écran",
     stayAwakeAlwaysLabel: "Garder l’écran allumé sur le site",
     stayAwakeAlwaysDescription:
-      "Garde l’écran allumé tant que GLU est ouvert, minuteur ou pas.",
+      "Garde l’écran allumé tant que {app} est ouvert, minuteur ou pas.",
     stayAwakeRunningLabel: "Le garder allumé quand le minuteur tourne",
     stayAwakeRunningDescription:
       "Le garde allumé pendant une session, et cinq minutes après une pause ou une fin.",
@@ -44,7 +44,7 @@ const messages = {
     minutesShort: "{count} min",
     sayHowYouWorkedLabel: "Dire comment vous avez travaillé",
     sayHowYouWorkedDescription:
-      "Ajoute vos réglages d’environnement au commentaire que GLU publie sur la tâche ciblée.",
+      "Ajoute vos réglages d’environnement au commentaire que {app} publie sur la tâche ciblée.",
     previewOn: "Oui",
     previewOff: "Non",
     previewSampled: "{label} · Exemple",
@@ -214,6 +214,75 @@ const messages = {
     logInProgress: "min {minute} — en cours…",
     logLogged: "min {minute} — enregistrée ✓",
 
+    // ── Le roster ouvert (ADR 47).
+    openSweepLabel: "et ça continue",
+    openChronoLabel: "en cours",
+    openSplitFlapLabel: "temps passé · sans limite",
+    openOdometerLabel: "secondes de concentration",
+    openTallyLabel: "jusqu’ici",
+    openTallyMore: "+{count} de plus",
+    openPebblesLabel: "minutes amassées",
+    openLapsLap: "tour {lap}",
+    openBroadsideLabel: "session ouverte",
+    openBroadsideMinSec: "min {sec} sec",
+    openBroadsideFooter: "pas de ligne d’arrivée · juste le flux",
+    openPulseBeats: "{count, number} battements",
+    openWaveformLabel: "en direct",
+    openLogInProgress: "> min {minute} — en cours…",
+    openLogLogged: "min {minute} — enregistrée ✓",
+    openNeonLabel: "toujours ouvert",
+    openNeonFooter: "aucune heure de fermeture",
+    openBreathIn: "inspirez",
+    openBreathOut: "expirez",
+    openLunarCaption: "cycle {cycle, number} · toujours croissante",
+    openDiurnalLabel: "le ciel poursuit sa course",
+    openTempoBeat: "battement {beats, number}",
+    openRotorLabel: "en mouvement",
+    openPaceLabel: "allure de concentration",
+    openPaceCount: "{steps, number}",
+    openPaceCaption: "pas mentaux · {time} déjà",
+    openDistanceTitle: "odyssée de concentration",
+    openDistanceKm: "{km, number, oneDecimal}",
+    openDistanceUnit: "kilomètres de pensée",
+    openDistanceLabel: "vitesse constante",
+    openRingsLabel: "vieille forêt en croissance",
+    openWaxLabel: "la cire continue de couler",
+    openTokensLabel: "gagnés, sans plafond",
+    openTokensFirst: "le premier à 5 min",
+    openWordsLead: "vous y êtes depuis",
+    openWordsSeconds: "{spelled} {count, plural, one {seconde} other {secondes}}",
+    openWordsSentence: "{spelled} {count, plural, one {minute} other {minutes}}",
+    openWordsHours: "{count, plural, one {une heure} other {{spelled} heures}}",
+    openWordsHoursMinutes:
+      "{hours, plural, one {une heure} other {{spelledHours} heures}} et {spelledMinutes} {minutes, plural, one {minute} other {minutes}}",
+    openWordsTail: "et ça continue · sans échéance",
+    openTickerLabel: "les secondes défilent",
+    openElevatorLabel: "étages de concentration · sans toit",
+    openArcadeLabel: "mode record",
+    openArcadeTime: "temps {time} · pas de game over",
+    openBinaryMin: "min",
+    openBinarySec: "sec",
+    openBinaryLabel: "base 2",
+    openEchoLabel: "toutes les 10 secondes",
+    openLineNext: "prochain arrêt · {count} min",
+    openDominoesTipped: "{count} tombés · la suite arrive",
+    openCoilWind: "spire {cycle}",
+    openConstellationCount: "{count, plural, one {# étoile} other {# étoiles}} et ça monte",
+    openDeckMinutes: "{count, plural, one {minute} other {minutes}}",
+    openDeckKeepDealing: "{time} · on continue de distribuer",
+    openPassesPass: "passe {number}",
+    openCometDialLabel: "encore et encore",
+    openVuFocusLevel: "niveau de concentration",
+    openVuLabel: "signal fort",
+    openBlinkLabel: "jusqu’à ce que vous disiez stop",
+    openZenSeconds: "{spelled} {count, plural, one {seconde} other {secondes}}",
+    openZenMinutes: "{spelled} {count, plural, one {minute} other {minutes}}",
+    openZenHoursOnly: "{hours, plural, one {une heure} other {{spelledHours} heures}}",
+    openZenHoursMinutes:
+      "{hours, plural, one {une heure} other {{spelledHours} heures}} et {spelledMinutes} {minutes, plural, one {minute} other {minutes}}",
+    openZenLabel: "il n’y a que le travail",
+    openCometOrbit: "orbite {number}",
+
     wordsUnderAMinute: "il reste moins d’une minute de concentration",
     wordsSentence:
       "il reste environ {spelled} {count, plural, one {minute} other {minutes}} de concentration",
@@ -222,7 +291,8 @@ const messages = {
   chrome: {
     openHeader: "Ouvrir l’en-tête",
     closeHeader: "Fermer l’en-tête",
-    drawerTitle: "GLU",
+    // Le nom du produit. Jamais traduit, dans aucune langue.
+    drawerTitle: "{app}",
     loading: "Chargement…",
     github: "GitHub",
     appearance: "Apparence",
@@ -255,13 +325,26 @@ const messages = {
       "Choisissez une durée, appuyez sur démarrer et travaillez jusqu’à ce que l’horloge arrive à zéro. GLU est un minuteur pomodoro avec des dizaines de designs d’horloge et sans compte — l’historique reste sur votre appareil.",
     privacyTitle: "Politique de confidentialité",
     privacyDescription:
-      "Ce que GLU traite, où cela va, et ce qu’il ne fait jamais. Pas de compte, pas d’analyse, un historique conservé sur votre propre appareil.",
+      "Ce que {app} traite, où cela va, et ce qu’il ne fait jamais. Pas de compte, pas d’analyse, un historique conservé sur votre propre appareil.",
     termsTitle: "Conditions d’utilisation",
     termsDescription:
-      "Les conditions d’utilisation de GLU : un minuteur de concentration personnel et gratuit, fourni tel quel, vos données sur votre appareil et votre compte Todoist qui reste le vôtre.",
+      "Les conditions pour utiliser {app} : un minuteur de concentration personnel et gratuit, fourni tel quel, vos données sur votre appareil et votre compte Todoist qui reste le vôtre.",
     docsTitle: "Comment fonctionne GLU",
     docsDescription:
       "Le manuel de GLU : le minuteur et ses raccourcis, la galerie d’horloges, les réglages d’environnement, l’historique des sessions, les alertes et la connexion Todoist en option.",
+
+    // ── Ce qu’ISA promet en propre (ADR 49). Une seconde application, donc un
+    // second jeu de textes — pas le premier avec le nom échangé : rien ici ne
+    // promet une durée à choisir ni une horloge qui arrive à zéro.
+    isaHomeTitle: "ISA — un minuteur de concentration sans durée fixée",
+    isaHomeDescription:
+      "Un minuteur de concentration sans durée fixée, pensé pour la tablette : appuyez sur démarrer, travaillez le temps qu’il faut, arrêtez quand vous avez fini. Des dizaines de designs d’horloge, un historique des sessions qui reste sur votre appareil et l’enregistrement du temps dans Todoist, en option.",
+    isaWelcomeTitle: "Un minuteur qui tourne aussi longtemps que le travail",
+    isaWelcomeDescription:
+      "Appuyez sur démarrer, faites le travail, et arrêtez quand vous avez fini — ISA chronomètre tout, quelle que soit la durée. Des dizaines de designs d’horloge et pas de compte — l’historique reste sur votre appareil.",
+    isaDocsTitle: "Comment fonctionne ISA",
+    isaDocsDescription:
+      "Le manuel d’ISA : le minuteur sans durée fixée et ses raccourcis, la galerie d’horloges, les réglages d’environnement, l’historique des sessions et la connexion Todoist en option.",
   },
 
   welcome: {
@@ -269,6 +352,14 @@ const messages = {
     headline: "Un minuteur de concentration pour la tablette posée sur votre bureau.",
     sub: "Choisissez une durée, appuyez sur démarrer, et travaillez jusqu’à ce que l’horloge arrive à zéro. GLU garde l’historique sur l’appareil où vous vous êtes concentré — pas de compte, pas d’inscription, rien à configurer avant que ce soit utile.",
     cta: "Commencer à me concentrer",
+
+    // ── L’argumentaire d’ISA (ADR 49). Les trois lignes qui ne promettent rien
+    // que le minuteur ouvert ne puisse tenir : ni durée à choisir, ni horloge
+    // qui arrive à zéro.
+    isaEyebrow: "Minuteur de concentration sans durée fixée",
+    isaHeadline: "Un minuteur qui tourne aussi longtemps que le travail.",
+    isaSub:
+      "Appuyez sur démarrer, faites le travail, et arrêtez quand vous avez fini — ISA chronomètre tout, quelle que soit la durée. Il garde l’historique sur l’appareil où vous vous êtes concentré : pas de compte, pas d’inscription, rien à configurer avant que ce soit utile.",
 
     featureClockTitle: "L’horloge est la page",
     featureClockBody:
@@ -278,20 +369,20 @@ const messages = {
       "Six pastilles — <b>musique, podcast, télé, silence, bruit, casque</b> — enregistrent la pièce dans laquelle vous vous êtes concentré. Un seul appui, et une pile de sessions identiques devient quelque chose que vous pouvez vraiment relire.",
     featureRecordTitle: "Votre historique reste le vôtre",
     featureRecordBody:
-      "Les sessions sont comptées par jour et conservées dans <b>ce navigateur</b>. Aucun compte à créer, aucun serveur qui en garde une copie, aucune analyse qui vous regarde travailler. Effacer les données de votre navigateur suffit à effacer GLU.",
+      "Les sessions sont comptées par jour et conservées dans <b>ce navigateur</b>. Aucun compte à créer, aucun serveur qui en garde une copie, aucune analyse qui vous regarde travailler. Effacer les données de votre navigateur suffit à effacer {app}.",
     featureTodoistTitle: "Todoist, seulement si vous le voulez",
     featureTodoistBody:
-      "Connectez Todoist et vous pourrez épingler la tâche sur laquelle vous travaillez, puis laisser GLU y publier le temps en commentaire à la fin de la session. Passez votre chemin et tout le reste de GLU fonctionne exactement pareil.",
+      "Connectez Todoist et vous pourrez épingler la tâche sur laquelle vous travaillez, puis laisser {app} y publier le temps en commentaire à la fin de la session. Passez votre chemin et {app} fonctionne exactement pareil pour tout le reste.",
 
     installNote:
-      "<b>Installez-le.</b> Cherchez l’icône d’installation dans la barre d’adresse de votre navigateur, ou « Sur l’écran d’accueil » sur un iPad, et GLU s’ouvre en plein écran comme une application — sans barre de navigateur. Ce n’est <b>pas</b> une application hors ligne pour autant : installée ou non, elle a besoin d’une connexion pour démarrer.",
-    aboutNavAriaLabel: "À propos de GLU",
-    footnote: "GLU est gratuit et open source.",
+      "<b>Installez-le.</b> Cherchez l’icône d’installation dans la barre d’adresse de votre navigateur, ou « Sur l’écran d’accueil » sur un iPad, et {app} s’ouvre en plein écran comme une application — sans barre de navigateur. Ce n’est <b>pas</b> une application hors ligne pour autant : installée ou non, elle a besoin d’une connexion pour démarrer.",
+    aboutNavAriaLabel: "En savoir plus sur {app}",
+    footnote: "{app} est gratuit et open source.",
   },
 
   document: {
     lastUpdated: "Dernière mise à jour : {date}",
-    backToGlu: "← Retour à GLU",
+    backToApp: "← Retour à {app}",
     footerAriaLabel: "Mentions légales",
     welcome: "Bienvenue",
     documentation: "Documentation",

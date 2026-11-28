@@ -67,6 +67,11 @@ it defines scope, implementation outline, and acceptance criteria. Rules:
 | [41](docs/adr/41-notification-permission-asks.md) | Three asks, then Settings — the notification permission stops nagging | Implemented (deviations noted) |
 | [43](docs/adr/43-pull-to-refresh.md) | Pull to refresh the task list — the gesture the tablet was missing | Implemented (deviations noted) |
 | [44](docs/adr/44-internationalization.md) | Six languages — internationalization without locale URLs | Implemented (deviations noted) |
+| [46](docs/adr/46-app-mode.md) | The second door — app mode, and the base path that stops being a constant | Implemented (deviations noted) |
+| [47](docs/adr/47-fourth-clock-set.md) | The fourth clock set — forty open faces, drawn against nothing but elapsed | Implemented (deviations noted) |
+| [48](docs/adr/48-open-timer.md) | The stopwatch — /isa counts up, and Stop is the completion | Implemented (deviations noted) |
+| [49](docs/adr/49-isa-identity.md) | ISA has a name — metadata, manual and welcome for a second app | Implemented (deviations noted) |
+| [50](docs/adr/50-isa-delivery.md) | The third container — publishing and deploying /isa | Implemented (deviations noted) |
 
 > **Paths in ADRs 01–21 predate ADR 22's split** and were left as written —
 > they are historical records. Read `src/…` as `web/src/…` and `server/…` as
@@ -117,7 +122,16 @@ door)** →
 **45 (the third clock set — the stopwatch sheet, with the digits turned back
 around: the artwork fills with elapsed, the readout is always what is left)** →
 **44 (six languages — the app stops being English-only; a cookie, not a URL
-segment, and prose kept out of the message catalog)**.
+segment, and prose kept out of the message catalog)** →
+**46 (app mode — the base path stops being a constant: one codebase, two
+builds, and `/isa` served before it is a different product)** →
+**47 (the fourth clock set — forty open faces, the first roster drawn against
+nothing but elapsed)** →
+**48 (the stopwatch — `/isa` counts up and Stop is the completion; the
+`@mode/*` seam that keeps each build to its own roster)** →
+**49 (ISA has a name — the metadata, the manual and the welcome fork; the
+legal documents do not)** →
+**50 (the third container — publishing and deploying `/isa`)**.
 
 Future ADRs: **none unnumbered — the board is fully specified.** New
 features arrive as fresh briefs; the named reopening conditions are: task
@@ -156,6 +170,32 @@ following the structure used by ADR 01.
 
 ## Hard constraints (from PLAN.md — don't rediscover these)
 
+- **Two apps, one codebase** (ADRs 46–50) — GLU counts **down** at `/glu`, ISA
+  counts **up** at `/isa`, and the choice is a **build-time** fact.
+  `web/src/lib/appMode.ts` is the *only* reader of `NEXT_PUBLIC_APP_MODE`
+  (`next.config.ts` carries the one permitted mirror, because it runs before
+  bundling); everything else derives `APP_BASE_PATH`, `APP_NAME`,
+  `IS_OPEN_TIMER`, `BLOB_PREFIX` from it. The unset default **must** stay
+  `glu`. Two aliases are the seam: **`@mode/clocks` is roster data and must
+  stay store-free** — `gluStore` reads the roster at module scope, so a store
+  import there closes an evaluation cycle that fails the build — and
+  `@mode/frame` is the per-frame hook. That seam is what keeps 86 countdown
+  designs and ADR 21's takeover out of the ISA bundle and the 40 open designs
+  out of GLU's; CI-able tripwires grep the built output both ways. **ISA never
+  enters `finished`** (nothing expires), its blob is `isa:vN` (localStorage is
+  origin-scoped, so the prefix is the only wall), and **Stop is its
+  completion** — gated by ADR 28's "Minimum time to log", which in ISA decides
+  whether the run happened at all. In ISA **± means one thing**: it shifts
+  *elapsed*, and since `ranMs` is the billed metric it edits exactly what gets
+  recorded. The web tier is **one image run twice** (`APP_MODE` picks the
+  server; `basePath` is baked per build, so `distDir` is per-mode too); the api
+  tier is **one container mounting both** `/glu/api` and `/isa/api`, each with
+  its own Todoist registration and its own cookie pair. Only what the user
+  *reads* forks — the repo, the `--glu-*` tokens, the images, the `[glu]` logs
+  and the `glu-locale` cookie are all still GLU. The manual is
+  `buildDocs(mode)` per locale and its ×6 law gains a clause: **a shared
+  chapter edited for one app must be read in the other**. Privacy and Terms are
+  deliberately **one document naming both apps**, never forked.
 - **`basePath: '/glu'`** — the app lives under a subpath. Never hardcode a
   root-relative URL; only `next/link`, `next/image`, and router APIs get the
   prefix automatically. Locally the app is at `localhost:3000/glu`; `/` 404s
@@ -201,11 +241,25 @@ following the structure used by ADR 01.
   server features or storage without a new ADR. All Todoist API traffic goes
   through the server proxy.
 - **PWA = installable only, NOT offline** (product decision 2026-07-23; law
-  restated 2026-07-26 by ADR 33) — **no fetch handler anywhere**. The only
+  restated 2026-07-26 by ADR 33 and again 2026-07-28 by ADR 48) — **no fetch
+  handler anywhere**. Both apps register the same notification-only
+  `web/public/sw.js`, which since ADR 46 reads its prefix off
+  `self.registration.scope` rather than hardcoding one, so `/glu/` and `/isa/`
+  share one file and one law. The only
   service worker is ADR 33's notification-only `web/public/sw.js`
   (skipWaiting + notificationclick, nothing else; e2e asserts its source is
   fetch-handler-free). ADR 04 is manifest + icons + install metadata. Do not
   add offline/caching machinery, or anything to `sw.js`, without a new ADR.
+- **The open roster draws against a cycle, not a total** (ADR 47) — ISA's forty
+  faces take `OpenClockProps` (`elapsedMs`, and **no `totalMs` at all** — absent
+  rather than optional, so no design can misread it). `progress.ts` stays the
+  one home of fill law and grows `openClockProgress`/`unitsElapsed`: a loop is
+  the denominator an open run does not have. `formatElapsed` **floors** and is
+  **uncapped** — `MAX_DISPLAY_SECONDS`' 99:59 and `remainingSeconds`' ceiling
+  are countdown laws, and a stopwatch reading 0:01 at Start is the same bug
+  19:59-at-start was. No design animates in CSS: motion comes from the cyclic
+  fractions, so a paused timer freezes the artwork and the purity test stays
+  honest.
 - **A dismissed permission prompt is not a denied one** (ADR 41) — dismissing
   leaves `Notification.permission` at `default`, so a `!== 'default'` guard is
   not "ask once", it is "ask forever". The automatic ask is capped at
@@ -278,12 +332,19 @@ following the structure used by ADR 01.
   full Apache text on purpose: `web/` and `backend/` are separate build
   contexts (ADR 22), so that single file is the only way an image can carry
   its notices. The Dockerfiles copy it — don't remove those `COPY` lines.
-- **The apps never count proxy hops** (ADR 24) — both tiers resolve the client
-  identically: `X-Glu-Client-IP` (an explicit override nothing sets by default)
-  → `X-Real-IP` (what nginx-proxy assigns from `$remote_addr`) → the
-  **rightmost** `X-Forwarded-For` entry → the socket; then IPv6 is keyed by
-  /64. Never add a hop count: one too high promotes the leftmost,
-  caller-written entry into the key and the limiter becomes decorative. Never
+- **The apps never count proxy hops** (ADR 24, amended 2026-11-23) — both
+  tiers resolve the client identically: if `CLIENT_IP_HEADER` is set
+  (server-20: `CF-Connecting-IP`, on the api and every web container), that
+  header **alone** — a request without it keys to the socket (api) or one
+  shared `unknown` bucket (web); unset, the **rightmost** `X-Forwarded-For`
+  entry → the socket. Then IPv6 is keyed by /64. **Never read
+  `X-Glu-Client-IP` or `X-Real-IP` by default**: both reach the app exactly as
+  the browser wrote them behind Cloudflare → Traefik, and reading them first
+  was a full limiter bypass until 2026-11-23. The e2e suite's per-test
+  `X-Glu-Client-IP` counts only because `playwright.config.ts` starts the
+  server with `CLIENT_IP_HEADER=x-glu-client-ip`. Never add a hop count: one
+  too high promotes the leftmost, caller-written entry into the key and the
+  limiter becomes decorative. Never
   read the *leftmost* forwarded entry — when any hop appends, it is whatever
   the caller typed. Rate limits are **source constants**
   in `web/src/lib/rateLimit.ts` and `backend/security.ts` (duplicated on
@@ -305,9 +366,12 @@ following the structure used by ADR 01.
   convention, and `proxy.ts` runs on the **Node runtime**, which is what makes
   the limiter's `Map` an ordinary per-process singleton. It still owns the CSP
   nonce (ADR 16 amendment); don't move either concern back out.
-- **How many clock designs there are is derived, never written down** (ADR 42)
-  — `CLOCK_COUNT` in `web/src/clocks/registry.ts` is `CLOCKS.length`, and it is
-  the only statement of the roster's size; the docs page renders it, the stories
+- **How many clock designs there are is derived, never written down** (ADR 42,
+  extended by ADR 47 to the second roster) — `CLOCK_COUNT` in
+  `web/src/clocks/registry.ts` is `CLOCKS.length` and `OPEN_CLOCK_COUNT` in
+  `web/src/clocks/open/registry.ts` is `OPEN_CLOCKS.length`; each is the only
+  statement of its roster's size, and the app reads whichever one its build's
+  `@mode/clocks` hands it; the docs page renders it, the stories
   and the tests read it. Adding a design is a module under
   `web/src/clocks/designs/` plus a registry entry plus a Storybook export, and
   **nothing else changes** — the registry test asserts every design module is
@@ -355,6 +419,13 @@ following the structure used by ADR 01.
   expect. Its prose treatment is ADR 26's `legal.module.css`, shared by all
   three documents — "just tweaking" it restyles Privacy and Terms as well. The
   welcome (ADR 31) is **not** one of the three: it owns `welcome.module.css`.
+- **`{app}` is how a string names the app it is in** (ADR 49) — a brand-bearing
+  message takes an ICU argument, never a literal and never two per-mode keys;
+  `locales.test.ts` proves every translation still renders every argument
+  English does (and lets a single-plural language drop a *selector* — that is
+  translation, not breakage). `PAGE_META.description` is contracted to be the
+  sentence the page *shows*, so it interpolates at table-build time: the
+  manifest and the layout defaults take it literally and run no formatter.
 - **Interface copy lives in `web/src/locales/`, and English is the only one you
   author** (ADR 44) — GLU ships in six languages (`en`, `es`, `zh-Hans`, `fr`,
   `pt`, `de`). A new user-facing string is a key in `locales/en.ts` plus its

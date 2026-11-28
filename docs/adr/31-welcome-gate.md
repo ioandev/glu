@@ -312,3 +312,13 @@ Two smaller notes, neither a change of decision:
   declare themselves returning visitors, which is what they always meant.
 - **The sitemap needed no code change** (it iterates `PAGE_META`), only a
   priority for the new route and a corrected count in its comment.
+
+
+## Amendment (2026-07-28, ADRs 46/49) — the gate is per app
+
+`hasEnteredApp` lives in the persisted blob, and the blob is namespaced by app
+(`glu:vN` / `isa:vN`), so each app has its own front door for free — a
+long-standing GLU user meets ISA's welcome once, which is right. `merge` and
+`migrate` are untouched. The welcome's copy forks in three lines (eyebrow,
+headline, sub) via `isa*` catalog keys; everything below them is true of both
+apps, and the rule that it **states no number the manual does not** still holds.

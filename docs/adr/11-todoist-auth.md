@@ -302,3 +302,18 @@ rest. OAuth is never the afternoon it looks like.
 - We are coupled to Todoist's OAuth lifecycle (1-hour tokens, rotating
   refresh tokens): their incidents become our login incidents — visible as a
   clean logged-out state, never a crash, by construction of `status`.
+
+
+## Amendment (2026-07-28, ADRs 46/50) — one process, two apps
+
+`createApp` mounts the same router set once per app: `/glu/api` and `/isa/api`.
+A `ServerConfig` became **per-app** — its own `basePath`, its own Todoist
+registration (`ISA_TODOIST_*`), its own derived cookie names and path
+(`isa_todoist` / `isa_oauth_state` at `Path=/isa`) and its own rate-limit
+buckets. `SESSION_SECRET`, `PUBLIC_ORIGIN` and the port are shared; the cookies
+already differ by name, path and contents, so a second sealing key would buy
+nothing. The ISA mount exists **unconditionally**, credentials or not — this
+ADR's own "clean logged-out state" contract is exactly right for a registration
+that does not exist yet, and it keeps deploy ordering from mattering. A Todoist
+app registration holds one redirect URI, so ISA needs its own
+(`https://ioan.dev/isa/api/auth/todoist/callback`).

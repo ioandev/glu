@@ -107,3 +107,10 @@ moves" walks Start → Pause → Resume → Pause → Stop asserting a zero
 pause" counts `Notification.requestPermission` calls across a Start then a
 Pause. The `min-width` is **152px**, not the 140px first tried: "Resume" at
 `size="xl"` measures 140.2px and was pushing Stop 0.09px sideways.
+
+
+## Amendment (2026-07-28, ADR 48) — the law applied again, to ± in ISA
+
+"A control nobody can use is no control at all, not a disabled one" now also
+decides the adjust row: in ISA ± corrects a run in flight, so at idle there is
+nothing to correct and the row is **absent** rather than present-and-inert.

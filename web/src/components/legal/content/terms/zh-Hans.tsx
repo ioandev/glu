@@ -7,15 +7,16 @@ import { CONTACT_EMAIL } from "../privacy/en";
  * authoritative English text in `en.tsx`. The shell renders the translation
  * notice separately.
  */
-const updated = "2026年7月25日";
+const updated = "2026年7月28日";
 
 const sections: LegalSection[] = [
   {
     heading: "1. 谁在运营 GLU",
     body: (
       <p>
-        GLU（下称“本服务”）是由 Ioan Biticu（下称“我”）在 <code>ioan.dev/glu</code>{" "}
-        运营的个人非商业项目。它是一个以平板为先的番茄钟和专注记录工具，免费提供，并且公开开发。
+        GLU（下称“本服务”）是由 Ioan Biticu（下称“我”）在 <code>ioan.dev/glu</code> 和{" "}
+        <code>ioan.dev/isa</code> 运营的个人非商业项目。本条款同时适用于两者。
+        它是一个以平板为先的番茄钟和专注记录工具，免费提供，并且公开开发。
         你可以通过{" "}
         <LegalLink href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</LegalLink> 联系我。
       </p>

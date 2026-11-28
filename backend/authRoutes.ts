@@ -8,11 +8,11 @@ import {
   type ServerConfig,
 } from "./config";
 import {
-  STATE_COOKIE,
   clearSession,
   clearState,
   mintState,
   readSession,
+  stateCookieName,
   verifyState,
   writeSession,
   writeState,
@@ -47,7 +47,7 @@ export function authRoutes(config: ServerConfig): Router {
 
   router.get("/todoist/callback", async (req: Request, res: Response) => {
     const { code, state } = req.query as { code?: string; state?: string };
-    const expected = req.cookies?.[STATE_COOKIE];
+    const expected = req.cookies?.[stateCookieName(config)];
     clearState(res, config);
 
     // A mismatch is a CSRF attempt or a stale tab: no session, ever.

@@ -1,6 +1,7 @@
 # Build context is this package (ADR 22), so these are package-relative.
 node_modules
 .next
+.next-isa
 storybook-static
 test-results
 playwright-report

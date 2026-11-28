@@ -7,7 +7,7 @@ import { CONTACT_EMAIL } from "./en";
  * Originals (ADR 44), das maßgeblich bleibt. Ändert sich dort eine Aussage,
  * ändert sich diese Datei in derselben Sitzung mit, `updated` eingeschlossen.
  */
-const UPDATED_DE = "25. Juli 2026";
+const UPDATED_DE = "28. Juli 2026";
 
 const sections: LegalSection[] = [
   {
@@ -38,8 +38,11 @@ const sections: LegalSection[] = [
     heading: "2. Wer verantwortlich ist",
     body: (
       <p>
-        GLU ist ein persönliches, nicht-kommerzielles Projekt, betrieben von Ioan
-        Biticu, bereitgestellt unter <code>ioan.dev/glu</code>. Bei
+        GLU und ISA sind persönliche, nicht-kommerzielle Projekte, betrieben von
+        Ioan Biticu, bereitgestellt unter <code>ioan.dev/glu</code> und{" "}
+        <code>ioan.dev/isa</code>. Diese Erklärung gilt für beide; sie sind dieselbe
+        App in zwei Formen — die eine zählt herunter, die andere zählt hoch — und
+        jede behält ihre eigene Aufzeichnung auf deinem Gerät. Bei
         Datenschutzfragen oder -anliegen schreib an{" "}
         <LegalLink href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</LegalLink>.
       </p>
@@ -50,9 +53,11 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          GLU hält seinen Zustand im <b>lokalen Speicher</b> deines Browsers, unter
-          einem einzigen versionierten Schlüssel. Er wird nie hochgeladen, und es
-          gibt auch nichts, wohin er hochgeladen werden könnte. Er enthält:
+          Jede App hält ihren Zustand im <b>lokalen Speicher</b> deines Browsers,
+          unter einem einzigen eigenen versionierten Schlüssel — <code>glu:v2</code>{" "}
+          für GLU und <code>isa:v2</code> für ISA, sodass keine die Aufzeichnung der
+          anderen lesen kann. Er wird nie hochgeladen, und es gibt auch nichts, wohin
+          er hochgeladen werden könnte. Jeder enthält:
         </p>
         <DataList
           items={[
@@ -92,19 +97,21 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          GLU setzt keine Werbe-, Analyse- oder seitenübergreifenden Cookies. Die
-          einzigen Cookies, die es setzen kann, sind unbedingt erforderlich und
-          existieren nur, wenn du Todoist verbindest:
+          Keine der beiden Apps setzt Werbe-, Analyse- oder seitenübergreifende
+          Cookies. Die einzigen Cookies, die sie setzen können, sind unbedingt
+          erforderlich und existieren nur, wenn du Todoist verbindest. Jede App hat
+          ihr eigenes Paar, auf ihren eigenen Pfad beschränkt, und keine kann das
+          der anderen lesen:
         </p>
         <DataList
           items={[
             {
-              term: "glu_todoist",
+              term: "glu_todoist / isa_todoist",
               detail:
-                "Deine verschlüsselten (versiegelten) Todoist-Tokens. httpOnly, damit Skripte der Seite es nicht lesen können; Secure und SameSite=Lax in der Produktion; auf /glu beschränkt. Wird beim Abmelden gelöscht.",
+                "Deine verschlüsselten (versiegelten) Todoist-Tokens. httpOnly, damit Skripte der Seite es nicht lesen können; Secure und SameSite=Lax in der Produktion; auf /glu bzw. /isa beschränkt. Wird beim Abmelden gelöscht.",
             },
             {
-              term: "glu_oauth_state",
+              term: "glu_oauth_state / isa_oauth_state",
               detail:
                 "Ein kurzlebiger Wert zum Schutz gegen Fälschungen, der während der Anmeldung verwendet wird, zehn Minuten gültig ist und danach sofort verworfen wird.",
             },

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { resolveClock } from "@/clocks/registry";
+import { resolveClock } from "@mode/clocks";
 import { useGluStore } from "@/store/gluStore";
 
 /**

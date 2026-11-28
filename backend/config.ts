@@ -2,9 +2,19 @@
  * Server configuration (ADR 11). Everything here comes from the environment;
  * nothing is ever a `NEXT_PUBLIC_*` value — these are the secrets the whole
  * backend exists to keep out of the browser.
+ *
+ * Since ADR 46 the one process serves **two apps** — GLU at `/glu/api` and
+ * ISA at `/isa/api` — so a `ServerConfig` is a *per-app* config: same origin,
+ * same secret, same port, but its own base path and its own Todoist app
+ * registration. `readConfigs()` returns both; `readConfig()` keeps returning
+ * the GLU one, unchanged, so nothing written against the one-app world moves.
  */
 
+/** The default (GLU) app's API mount. Prefer `apiBasePath(config)` — this
+ * constant survives for the callers and tests that predate ADR 46. */
 export const API_BASE_PATH = "/glu/api";
+
+export const apiBasePath = (config: ServerConfig) => `${config.basePath}/api`;
 
 /** Todoist ground truth, verified against developer.todoist.com. */
 export const TODOIST_AUTHORIZE_URL = "https://app.todoist.com/oauth/authorize";
@@ -21,6 +31,9 @@ export const TODOIST_SCOPE = "data:read_write";
 export const REFRESH_SKEW_MS = 60_000;
 
 export interface ServerConfig {
+  /** The subpath this app lives under: `/glu` or `/isa` (ADR 46). Cookie
+   * names, cookie path, redirect URI and the API mount all derive from it. */
+  basePath: string;
   clientId: string;
   clientSecret: string;
   /**
@@ -35,6 +48,15 @@ export interface ServerConfig {
   port: number;
   /** True when the app is served over HTTPS — controls the `Secure` flag. */
   secureCookies: boolean;
+  /**
+   * `CLIENT_IP_HEADER`, lower-cased; `""` when unset (ADR 24 amendment,
+   * 2026-11-23). The one request header the edge in front of the app
+   * **assigns** the visitor's address to, so a caller's own copy never
+   * survives — `CF-Connecting-IP` behind Cloudflare. When set it is the only
+   * thing the rate limiters key on; see `clientKey` in `security.ts`. A header
+   * name, not a secret.
+   */
+  clientIpHeader: string;
 }
 
 /** iron-session's floor, and the length `.env.example` tells you to generate. */
@@ -94,6 +116,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   }
 
   return {
+    basePath: "/glu",
     clientId: env.TODOIST_CLIENT_ID ?? "",
     clientSecret: env.TODOIST_CLIENT_SECRET ?? "",
     verificationToken: env.TODOIST_VERIFICATION_TOKEN ?? "",
@@ -101,7 +124,33 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     publicOrigin: origin,
     port: Number(env.API_PORT ?? 4000),
     secureCookies: secure,
+    clientIpHeader: (env.CLIENT_IP_HEADER ?? "").trim().toLowerCase(),
   };
+}
+
+/**
+ * Both apps (ADR 46). ISA differs from GLU in exactly two ways: its base path
+ * and its Todoist app registration (`ISA_TODOIST_*` — a registration holds one
+ * redirect URI, so the two apps cannot share one). Everything else — secret,
+ * origin, port, cookie flags — is deliberately the same values.
+ *
+ * The ISA app exists **unconditionally**, credentials or not: ADR 11's
+ * `isConfigured` contract already defines the credential-less state as a clean
+ * logged-out surface, which is what dev (no ISA registration) and a deploy
+ * that predates the registration both want. The mount is not the secret.
+ */
+export function readConfigs(env: NodeJS.ProcessEnv = process.env): ServerConfig[] {
+  const glu = readConfig(env);
+  return [
+    glu,
+    {
+      ...glu,
+      basePath: "/isa",
+      clientId: env.ISA_TODOIST_CLIENT_ID ?? "",
+      clientSecret: env.ISA_TODOIST_CLIENT_SECRET ?? "",
+      verificationToken: env.ISA_TODOIST_VERIFICATION_TOKEN ?? "",
+    },
+  ];
 }
 
 /**
@@ -113,7 +162,7 @@ export function isConfigured(config: ServerConfig): boolean {
 }
 
 export const redirectUri = (config: ServerConfig) =>
-  `${config.publicOrigin}${API_BASE_PATH}/auth/todoist/callback`;
+  `${config.publicOrigin}${apiBasePath(config)}/auth/todoist/callback`;
 
 /** Where the user lands after the OAuth dance. */
-export const appUrl = (config: ServerConfig) => `${config.publicOrigin}/glu`;
+export const appUrl = (config: ServerConfig) => `${config.publicOrigin}${config.basePath}`;

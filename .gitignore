@@ -18,6 +18,7 @@ coverage/
 
 # next.js (web/)
 .next/
+.next-isa/
 out/
 
 # production

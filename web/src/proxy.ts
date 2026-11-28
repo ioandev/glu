@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { PAGE_LIMIT, clientKey, createRateLimiter } from "@/lib/rateLimit";
+import { PAGE_LIMIT, clientIpHeader, clientKey, createRateLimiter } from "@/lib/rateLimit";
 
 /**
  * The app owns its own CSP (ADR 16 amendment, 2026-07-25 security audit) and
@@ -54,6 +54,14 @@ const SKIP = /^\/_next\/static|^\/_next\/image|\.(?:png|svg|ico|webmanifest|txt)
 const HEALTH = "/healthz";
 
 const limiter = createRateLimiter({ ...PAGE_LIMIT, label: "page" });
+
+/**
+ * The header the edge assigns the visitor's address to (ADR 24 amendment,
+ * 2026-11-23) — `CF-Connecting-IP` on server-20, unset in dev. Read at runtime:
+ * this file runs on the Node runtime, so `process.env` is the container's, not
+ * a value baked into the build.
+ */
+const CLIENT_IP_HEADER = clientIpHeader(process.env);
 
 /**
  * `next dev` compiles React and the HMR client with `eval()` — that is how the
@@ -118,11 +126,12 @@ export function proxy(request: NextRequest) {
  * when the request arrives without one, so ADR 24's third fallback is already
  * in the header by the time this runs. Verified against the standalone build —
  * a client-supplied `X-Forwarded-For` is passed through rather than replaced,
- * which is exactly why `X-Glu-Client-IP` is consulted first and why only the
- * rightmost forwarded entry is ever trusted.
+ * which is why only the rightmost forwarded entry is ever trusted, and why a
+ * deployment behind an edge that assigns its own header (Cloudflare's
+ * `CF-Connecting-IP`) names it in `CLIENT_IP_HEADER` instead.
  */
 function meter(request: NextRequest): NextResponse | null {
-  const decision = limiter.take(clientKey(request.headers, ""));
+  const decision = limiter.take(clientKey(request.headers, "", CLIENT_IP_HEADER));
   if (decision.ok) return null;
 
   // Plain text, not an error page: rendering one would spend exactly the

@@ -27,6 +27,7 @@ import { useTranslations } from "next-intl";
 import { SettingsContent } from "@/components/settings/SettingsContent";
 import { useResolvedScheme } from "@/hooks/useResolvedScheme";
 import classes from "./headerDrawer.module.css";
+import { APP_NAME } from "@/lib/appMode";
 
 export const GITHUB_URL = "https://github.com/ioandev/glu";
 
@@ -92,7 +93,7 @@ export function HeaderDrawer() {
         onClose={() => setDrawerOpen(false)}
         position="right"
         size={320}
-        title={t("drawerTitle")}
+        title={t("drawerTitle", { app: APP_NAME })}
         classNames={{ content: classes.panel, header: classes.panelHeader }}
         closeButtonProps={{ "aria-label": t("closeHeader") }}
         transitionProps={{ duration: 0 }}

@@ -329,7 +329,11 @@ describe("POST /auth/todoist/logout (ADR 11)", () => {
 
 describe("the API surface (ADR 11)", () => {
   it("answers healthz and 404s unknown API paths as JSON", async () => {
-    await request(app()).get("/glu/api/healthz").expect(200, { ok: true, service: "glu-api" });
+    // `basePath` joined the body in ADR 46 — it is how a human tells the two
+    // mounts apart, since they are otherwise deliberately identical here.
+    await request(app())
+      .get("/glu/api/healthz")
+      .expect(200, { ok: true, service: "glu-api", basePath: "/glu" });
     const missing = await request(app()).get("/glu/api/nope");
     expect(missing.status).toBe(404);
     expect(missing.body).toEqual({ error: "not_found" });

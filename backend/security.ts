@@ -60,6 +60,8 @@ export interface RateLimitOptions {
   /** Injectable for tests; production uses the wall clock. */
   now?: () => number;
   label?: string;
+  /** `ServerConfig.clientIpHeader` — `""` (the default) means unset. */
+  clientIpHeader?: string;
 }
 
 /**
@@ -69,7 +71,7 @@ export interface RateLimitOptions {
  * contract the two copies answer to.
  */
 export function rateLimit(options: RateLimitOptions) {
-  const { capacity, refillPerMinute, label = "rate" } = options;
+  const { capacity, refillPerMinute, label = "rate", clientIpHeader = "" } = options;
   const now = options.now ?? (() => Date.now());
   const refillPerMs = refillPerMinute / 60_000;
   const buckets = new Map<string, Bucket>();
@@ -96,7 +98,7 @@ export function rateLimit(options: RateLimitOptions) {
   }
 
   return (req: Request, res: Response, next: NextFunction): void => {
-    const key = clientKey(req);
+    const key = clientKey(req, clientIpHeader);
     const at = now();
     let bucket = buckets.get(key);
 
@@ -130,22 +132,37 @@ export function rateLimit(options: RateLimitOptions) {
 }
 
 /**
- * ADR 24's resolution order: an explicit `X-Glu-Client-IP` override, then
- * `X-Real-IP` (which nginx-proxy *assigns* from `$remote_addr`, so a caller's
- * copy is replaced), then `req.ip` — already "rightmost `X-Forwarded-For`
- * entry, else the socket" thanks to `app.set("trust proxy", 1)`, which is the
- * right end of that header to read since nginx-proxy **appends** to it.
+ * ADR 24's client key, as amended 2026-11-23 — identical on both tiers:
+ *
+ * - **`CLIENT_IP_HEADER` set** (`trustedHeader`): that header names the client
+ *   and nothing else is read. It must be one the edge *assigns*, so a caller's
+ *   own copy never reaches us — on server-20, Cloudflare's `CF-Connecting-IP`.
+ *   A request without it did not come through that edge, so it keys to the TCP
+ *   peer, never to a header it could have written.
+ * - **Unset**: `req.ip` — "rightmost `X-Forwarded-For` entry, else the socket"
+ *   thanks to `app.set("trust proxy", 1)`. Every common proxy **appends** to
+ *   that header, so its right end is the one entry a caller cannot write.
+ *
+ * What is deliberately gone: `X-Glu-Client-IP` and `X-Real-IP` as defaults.
+ * Both were honoured ahead of everything else, and both pass straight through
+ * a proxy that does not assign them — Cloudflare forwards them untouched and
+ * Traefik keeps a trusted peer's copy — so any visitor could name their own
+ * bucket and walk past every limit. A deployment that really does assign one
+ * of them says so with `CLIENT_IP_HEADER` (the e2e suite does, with
+ * `X-Glu-Client-IP`).
  *
  * This tier never counts hops: a count one too high promotes the leftmost,
  * caller-written entry into the key and hands out a bypass.
  */
-export function clientKey(req: Request): string {
-  return (
-    normalizeIp(req.get("x-glu-client-ip") ?? "") ||
-    normalizeIp(req.get("x-real-ip") ?? "") ||
-    normalizeIp(req.ip ?? "") ||
-    "unknown"
-  );
+export function clientKey(req: Request, trustedHeader = ""): string {
+  if (trustedHeader) {
+    return (
+      normalizeIp(req.get(trustedHeader) ?? "") ||
+      normalizeIp(req.socket.remoteAddress ?? "") ||
+      "unknown"
+    );
+  }
+  return normalizeIp(req.ip ?? "") || "unknown";
 }
 
 // Not ReDoS-able: every quantifier is bounded and none nest, so backtracking

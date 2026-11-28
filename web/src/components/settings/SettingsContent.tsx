@@ -14,6 +14,8 @@ import { AlertSoundRows } from "@/components/settings/AlertSoundRows";
 import { LanguageRow } from "@/components/settings/LanguageRow";
 import { NotificationRow } from "@/components/settings/NotificationRow";
 import { TodoistLogin } from "@/components/todoist/TodoistLogin";
+import { APP_NAME, IS_OPEN_TIMER } from "@/lib/appMode";
+import { DEFAULT_DURATION_MS } from "@/lib/time";
 import {
   activeEnvironmentKeys,
   previewMinutes,
@@ -68,7 +70,10 @@ export function SettingsContent() {
   // not after (ADR 27 amendment).
   const keys = activeEnvironmentKeys(environment);
   const sampled = keys.length === 0;
-  const minutes = previewMinutes(selectedDuration);
+  // ADR 48: ISA has no selected duration to preview against — its runs are as
+  // long as they turn out to be — so the preview borrows the default length as
+  // a sample, the same way it borrows a sample environment above.
+  const minutes = previewMinutes(IS_OPEN_TIMER ? DEFAULT_DURATION_MS : selectedDuration);
   // The preview is only honest if it is in the language the server will write
   // in, which is the one the app is being read in (ADR 44).
   const commentLocale = useLocale();
@@ -163,7 +168,7 @@ export function SettingsContent() {
             className={classes.switch}
             size="md"
             label={t("stayAwakeAlwaysLabel")}
-            description={t("stayAwakeAlwaysDescription")}
+            description={t("stayAwakeAlwaysDescription", { app: APP_NAME })}
             /* Mantine's `<label>` wraps the description too, so without this the
                accessible name swallows it — and `aria-describedby` then reads it
                out a second time. */
@@ -185,18 +190,23 @@ export function SettingsContent() {
         </Stack>
       </section>
 
-      <section aria-label={t("alertsAriaLabel")}>
-        <Text className={classes.sectionTitle}>{t("alertsTitle")}</Text>
-        <Divider className={classes.divider} />
+      {/* ADR 48: ISA's runs do not end on their own, so there is no moment for
+          a sound or a notification to mark — the whole section goes rather
+          than sitting there configuring something that never fires. */}
+      {IS_OPEN_TIMER ? null : (
+        <section aria-label={t("alertsAriaLabel")}>
+          <Text className={classes.sectionTitle}>{t("alertsTitle")}</Text>
+          <Divider className={classes.divider} />
 
-        {/* First in the section (ADR 41 amendment). It shipped last, on the
-            argument that the sound reaches everyone and the notification only
-            the person who walked away — and the owner could not find it, buried
-            under a nine-button grid in a long modal. A row nobody finds is a
-            row nobody has. Discoverability beats that ordering. */}
-        <NotificationRow />
-        <AlertSoundRows />
-      </section>
+          {/* First in the section (ADR 41 amendment). It shipped last, on the
+              argument that the sound reaches everyone and the notification only
+              the person who walked away — and the owner could not find it, buried
+              under a nine-button grid in a long modal. A row nobody finds is a
+              row nobody has. Discoverability beats that ordering. */}
+          <NotificationRow />
+          <AlertSoundRows />
+        </section>
+      )}
 
       <section aria-label={t("commentsAriaLabel")}>
         <Text className={classes.sectionTitle}>{t("commentsTitle")}</Text>
@@ -232,7 +242,7 @@ export function SettingsContent() {
             className={classes.switch}
             size="md"
             label={t("sayHowYouWorkedLabel")}
-            description={t("sayHowYouWorkedDescription")}
+            description={t("sayHowYouWorkedDescription", { app: APP_NAME })}
             aria-label={t("sayHowYouWorkedLabel")}
             checked={commentEnvironment}
             onChange={(event) => setCommentEnvironment(event.currentTarget.checked)}

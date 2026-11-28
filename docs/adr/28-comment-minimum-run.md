@@ -250,3 +250,12 @@ and both are one test each.
   hands the user the dial that widens the disagreement, which is the honest
   place for it — support questions about a session that logged no comment now
   point at a setting instead of at a constant.
+
+
+## Amendment (2026-07-28, ADR 48) — the threshold gained a second job
+
+In ISA the same ladder decides whether the **session** is recorded at all, not
+just whether a Todoist comment is posted: Stop is that app's completion, so
+without a floor a fifteen-second start/stop would paint a dot. One rule, one
+setting, one number the user picked — rather than a second hidden constant
+nobody could see. GLU is unchanged.

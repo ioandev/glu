@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { playAlertSound } from "@/lib/alertSounds";
+import { APP_BASE_PATH } from "@/lib/appMode";
 import { formatRemaining } from "@/lib/time";
 import { useGluStore } from "@/store/gluStore";
 import { ALERT_PROMPT_LIMIT, resolveAlertPromptsUsed, type TimerStatus } from "@/store/types";
@@ -12,14 +13,15 @@ export const ALERT_NOTIFICATION_TAG = "glu-session-end";
 
 /**
  * Static assets are not Next pages, so nothing applies the basePath for us —
- * the prefix is hand-written, same rule as `lib/api.ts`. The scope is the
- * script's directory, which deliberately excludes the page at `/glu`:
- * `showNotification` needs a registration handle, not a controlled page. It
- * also means `navigator.serviceWorker.ready` would never resolve here — always
+ * the prefix is hand-written off `APP_BASE_PATH`, same rule as `lib/api.ts`
+ * (ADR 46). The scope is the script's directory, which deliberately excludes
+ * the page at the bare basePath: `showNotification` needs a registration
+ * handle, not a controlled page. It also means
+ * `navigator.serviceWorker.ready` would never resolve here — always
  * `getRegistration(ALERT_WORKER_SCOPE)` (ADR 33).
  */
-const ALERT_WORKER_URL = "/glu/sw.js";
-const ALERT_WORKER_SCOPE = "/glu/";
+const ALERT_WORKER_URL = `${APP_BASE_PATH}/sw.js`;
+const ALERT_WORKER_SCOPE = `${APP_BASE_PATH}/`;
 
 let workerRequested = false;
 

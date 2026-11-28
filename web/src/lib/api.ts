@@ -1,9 +1,12 @@
+import { APP_BASE_PATH } from "@/lib/appMode";
+
 /**
  * The one place the API base lives. ADR 01's rule — never hardcode a
- * root-relative URL — applies double here: `/glu/api` is a *server* route, not
- * a Next page, so `next/link` and the basePath machinery do not apply to it.
+ * root-relative URL — applies double here: the API base is a *server* route,
+ * not a Next page, so `next/link` and the basePath machinery do not apply to
+ * it. ADR 46: each app talks to its own mount, `/glu/api` or `/isa/api`.
  */
-export const API_BASE = "/glu/api";
+export const API_BASE = `${APP_BASE_PATH}/api`;
 
 export const apiUrl = (path: string) => `${API_BASE}${path.startsWith("/") ? path : `/${path}`}`;
 

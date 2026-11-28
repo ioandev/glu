@@ -9,7 +9,7 @@ const messages = {
     sectionTitle: "语言",
     sectionAriaLabel: "语言设置",
     label: "语言",
-    description: "GLU 显示所用的语言。“自动”会跟随浏览器请求的语言。",
+    description: "{app} 显示所用的语言。“自动”会跟随浏览器请求的语言。",
     automatic: "自动",
   },
 
@@ -29,7 +29,7 @@ const messages = {
     screenAriaLabel: "屏幕设置",
     screenTitle: "屏幕",
     stayAwakeAlwaysLabel: "在本站保持屏幕常亮",
-    stayAwakeAlwaysDescription: "只要 GLU 处于打开状态就保持屏幕常亮，无论计时器是否运行。",
+    stayAwakeAlwaysDescription: "只要 {app} 处于打开状态就保持屏幕常亮，无论计时器是否运行。",
     stayAwakeRunningLabel: "计时器运行时保持常亮",
     stayAwakeRunningDescription: "在一次专注期间保持常亮，暂停或结束后再保持五分钟。",
 
@@ -42,7 +42,7 @@ const messages = {
     thresholdDescription: "短于此时长的专注不会在聚焦任务上留下备注。",
     minutesShort: "{count} 分钟",
     sayHowYouWorkedLabel: "记录你是怎么工作的",
-    sayHowYouWorkedDescription: "把你的环境开关一并写进 GLU 发布在聚焦任务上的备注里。",
+    sayHowYouWorkedDescription: "把你的环境开关一并写进 {app} 发布在聚焦任务上的备注里。",
     previewOn: "开",
     previewOff: "关",
     previewSampled: "{label} · 示例",
@@ -210,6 +210,73 @@ const messages = {
     logInProgress: "第 {minute} 分 — 进行中…",
     logLogged: "第 {minute} 分 — 已记录 ✓",
 
+    // ── 开放表盘（ADR 47）。
+    openSweepLabel: "仍在计时",
+    openChronoLabel: "进行中",
+    openSplitFlapLabel: "已投入 · 不设终点",
+    openOdometerLabel: "专注的秒数",
+    openTallyLabel: "至今",
+    openTallyMore: "还有 +{count}",
+    openPebblesLabel: "攒下的分钟",
+    openLapsLap: "第 {lap} 圈",
+    openBroadsideLabel: "开放式专注",
+    openBroadsideMinSec: "分 {sec} 秒",
+    openBroadsideFooter: "没有终点线 · 只有心流",
+    openPulseBeats: "已跳 {count, number} 下",
+    openWaveformLabel: "直播中",
+    openLogInProgress: "> 第 {minute} 分 — 进行中…",
+    openLogLogged: "第 {minute} 分 — 已记录 ✓",
+    openNeonLabel: "仍在营业",
+    openNeonFooter: "没有打烊时间",
+    openBreathIn: "吸气",
+    openBreathOut: "呼气",
+    openLunarCaption: "第 {cycle, number} 轮 · 仍在盈",
+    openDiurnalLabel: "天色继续流转",
+    openTempoBeat: "第 {beats, number} 拍",
+    openRotorLabel: "转动中",
+    openPaceLabel: "专注步频",
+    openPaceCount: "{steps, number}",
+    openPaceCaption: "思维步数 · 已 {time}",
+    openDistanceTitle: "专注远行",
+    openDistanceKm: "{km, number, oneDecimal}",
+    openDistanceUnit: "思绪公里数",
+    openDistanceLabel: "匀速前进",
+    openRingsLabel: "年轮渐长",
+    openWaxLabel: "烛泪仍在积聚",
+    openTokensLabel: "已赚取 · 不封顶",
+    openTokensFirst: "满 5 分钟得第一枚",
+    openWordsLead: "你已经专注了",
+    openWordsSeconds: "{spelled}秒",
+    openWordsSentence: "{spelled}分钟",
+    openWordsHours: "{spelled}小时",
+    openWordsHoursMinutes: "{spelledHours}小时{spelledMinutes}分钟",
+    openWordsTail: "仍在继续 · 没有期限",
+    openTickerLabel: "秒针川流不息",
+    openElevatorLabel: "专注楼层 · 没有封顶",
+    openArcadeLabel: "冲榜模式",
+    openArcadeTime: "时间 {time} · 永不结束",
+    openBinaryMin: "分",
+    openBinarySec: "秒",
+    openBinaryLabel: "二进制",
+    openEchoLabel: "每 10 秒一圈",
+    openLineNext: "下一站 · {count} 分钟",
+    openDominoesTipped: "已倒 {count} 张 · 还在继续",
+    openCoilWind: "第 {cycle} 卷",
+    openConstellationCount: "{count, plural, other {# 颗星}} · 还在增加",
+    openDeckMinutes: "{count, plural, other {分钟}}",
+    openDeckKeepDealing: "{time} · 继续发牌",
+    openPassesPass: "第 {number} 遍",
+    openCometDialLabel: "循环往复",
+    openVuFocusLevel: "专注电平",
+    openVuLabel: "信号强劲",
+    openBlinkLabel: "直到你喊停",
+    openZenSeconds: "{spelled}秒",
+    openZenMinutes: "{spelled}分钟",
+    openZenHoursOnly: "{spelledHours}小时",
+    openZenHoursMinutes: "{spelledHours}小时{spelledMinutes}分钟",
+    openZenLabel: "唯有眼前的事",
+    openCometOrbit: "第 {number} 圈轨道",
+
     wordsUnderAMinute: "还剩不到一分钟的专注",
     wordsSentence: "还剩大约{spelled}分钟的专注",
   },
@@ -217,7 +284,7 @@ const messages = {
   chrome: {
     openHeader: "打开顶栏",
     closeHeader: "关闭顶栏",
-    drawerTitle: "GLU",
+    drawerTitle: "{app}",
     loading: "加载中…",
     github: "GitHub",
     appearance: "外观",
@@ -250,13 +317,25 @@ const messages = {
       "选一个时长，按下开始，一直做到时间归零。GLU 是一款番茄钟，拥有数十种表盘设计，且无需账户——记录留在你自己的设备上。",
     privacyTitle: "隐私政策",
     privacyDescription:
-      "GLU 处理什么、数据去了哪里、以及它从不做什么。没有账户，没有分析统计，历史记录保存在你自己的设备上。",
+      "{app} 处理什么、数据去了哪里、以及它从不做什么。没有账户，没有分析统计，历史记录保存在你自己的设备上。",
     termsTitle: "服务条款",
     termsDescription:
-      "使用 GLU 的条款：一款免费的个人专注计时器，按现状提供；你的数据在你的设备上，你的 Todoist 账户仍然属于你。",
+      "使用 {app} 的条款：一款免费的个人专注计时器，按现状提供；你的数据在你的设备上，你的 Todoist 账户仍然属于你。",
     docsTitle: "GLU 使用说明",
     docsDescription:
       "GLU 使用手册：计时器及其快捷键、表盘图库、环境开关、专注记录、提示音，以及可选的 Todoist 连接。",
+
+    // ── ISA 自己的说法（ADR 49）。两个应用，就有两套文案——不是把名字换掉的
+    // 第一套：这里不承诺任何“选一个时长”或“时间会归零”的事。
+    isaHomeTitle: "ISA — 不限时长的专注计时器",
+    isaHomeDescription:
+      "一款为平板打造的不限时长专注计时器：按下开始，需要多久就做多久，做完再停。数十种表盘设计、留在你自己设备上的专注记录，以及可选的 Todoist 时间登记。",
+    isaWelcomeTitle: "工作有多久，它就计多久",
+    isaWelcomeDescription:
+      "按下开始，专心做事，做完再停——不管花多长时间，ISA 都会完整地计下来。数十种表盘设计，无需账户；记录留在你自己的设备上。",
+    isaDocsTitle: "ISA 使用说明",
+    isaDocsDescription:
+      "ISA 使用手册：不限时长的计时器及其快捷键、表盘图库、环境开关、专注记录，以及可选的 Todoist 连接。",
   },
 
   welcome: {
@@ -264,6 +343,13 @@ const messages = {
     headline: "为你桌上的平板打造的专注计时器。",
     sub: "选一个时长，按下开始，一直做到时间归零。GLU 把记录留在你用来专注的那台设备上——不用账户，不用注册，也不用先配置什么才能用起来。",
     cta: "开始专注",
+
+    // ── ISA 的开场（ADR 49）。这三行不会去承诺开放式计时器给不了的东西：
+    // 一个可选的时长，和一个会归零的时钟。
+    isaEyebrow: "不限时长的专注计时器",
+    isaHeadline: "工作有多久，它就计多久。",
+    isaSub:
+      "按下开始，专心做事，做完再停——不管花多长时间，ISA 都会完整地计下来。它把记录留在你用来专注的那台设备上：不用账户，不用注册，也不用先配置什么才能用起来。",
 
     featureClockTitle: "表盘就是整个页面",
     featureClockBody:
@@ -273,20 +359,20 @@ const messages = {
       "六个标签——<b>音乐、播客、电视、安静、嘈杂、耳机</b>——记录你专注时所处的环境。只需一次点按，一堆看起来毫无差别的专注记录就变成了真正能回看的东西。",
     featureRecordTitle: "你的记录始终属于你",
     featureRecordBody:
-      "专注次数按天统计，保存在<b>这个浏览器</b>里。不需要注册账户，没有服务器留副本，也没有分析工具盯着你工作。清除浏览器数据，就足以抹掉 GLU。",
+      "专注次数按天统计，保存在<b>这个浏览器</b>里。不需要注册账户，没有服务器留副本，也没有分析工具盯着你工作。清除浏览器数据，就足以抹掉 {app}。",
     featureTodoistTitle: "Todoist，想用才用",
     featureTodoistBody:
-      "连接 Todoist 之后，你可以固定正在做的任务，让 GLU 在一次专注结束时把用时作为评论写上去。不用它也完全没关系，GLU 的其他部分照常运作。",
+      "连接 Todoist 之后，你可以固定正在做的任务，让 {app} 在一次专注结束时把用时作为评论写上去。不用它也完全没关系，{app} 的其他部分照常运作。",
 
     installNote:
-      "<b>把它装起来。</b>在浏览器地址栏找安装图标，或在 iPad 上选“添加到主屏幕”，GLU 就会像应用一样全屏打开，没有浏览器地址栏。不过它<b>不是</b>离线应用：无论是否安装，启动时都需要网络。",
-    aboutNavAriaLabel: "关于 GLU",
-    footnote: "GLU 免费且开源。",
+      "<b>把它装起来。</b>在浏览器地址栏找安装图标，或在 iPad 上选“添加到主屏幕”，{app} 就会像应用一样全屏打开，没有浏览器地址栏。不过它<b>不是</b>离线应用：无论是否安装，启动时都需要网络。",
+    aboutNavAriaLabel: "关于 {app}",
+    footnote: "{app} 免费且开源。",
   },
 
   document: {
     lastUpdated: "最后更新：{date}",
-    backToGlu: "← 返回 GLU",
+    backToApp: "← 返回 {app}",
     footerAriaLabel: "法律条款",
     welcome: "欢迎",
     documentation: "使用手册",

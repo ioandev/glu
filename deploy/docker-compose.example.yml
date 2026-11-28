@@ -25,10 +25,17 @@
 #     app's canonical URL. The cost is that `/gluten` would also match the web
 #     tier; nothing else lives on this domain, so that is priced in.
 #
-# `VIRTUAL_DEST` is deliberately unset on both: each app expects to see its full
-# path (Next owns `basePath: '/glu'`, Express mounts its router at `/glu/api`).
-# Setting `VIRTUAL_DEST=/` would strip the prefix and every route would 404 —
-# the same trap Caddy's `handle_path` set.
+# `VIRTUAL_DEST` is deliberately unset on all of them: each app expects to see
+# its full path (Next owns `basePath`, Express mounts its router at
+# `<basePath>/api`). Setting `VIRTUAL_DEST=/` would strip the prefix and every
+# route would 404 — the same trap Caddy's `handle_path` set.
+#
+# TWO APPS, THREE CONTAINERS (ADRs 46–50). GLU counts down at /glu, ISA counts
+# up at /isa. The web tier is one IMAGE run twice (basePath is baked at build,
+# so one server cannot answer both prefixes); the api tier is one CONTAINER
+# serving both mounts. `/glu` and `/isa` do not contain each other, and each
+# `/…/api` is a longer prefix than its app, so longest-prefix-wins does the
+# rest. One `GLU_TAG` pins all three — one repo, one release train.
 
 name: glu
 
@@ -119,6 +126,37 @@ services:
       retries: 5
     mem_limit: 512m
 
+  # ISA — the same image as `web`, started as the other app (ADR 46/50). The
+  # image carries both builds; APP_MODE picks which server runs, so the two web
+  # containers can never be different versions of the codebase.
+  web-isa:
+    image: ghcr.io/ioandev/glu-web:${GLU_TAG:-edge} # same pin as web, deliberately
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      APP_MODE: isa
+      VIRTUAL_HOST: ioan.dev
+      VIRTUAL_PATH: /isa
+      VIRTUAL_PORT: "3000"
+      # NO LETSENCRYPT_HOST and NO HSTS here: both are **vhost**-scoped, and
+      # `web` already declares them for ioan.dev. A second container declaring
+      # them for the same vhost is ambiguous at best (ADR 50).
+    # NO published port — reached only via nginx-proxy.
+    healthcheck:
+      # basePath means this build answers under /isa; the probe follows
+      # APP_MODE so a mis-set env fails loudly rather than serving GLU.
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3000/isa/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    mem_limit: 512m
+
   # ADR 11's Express proxy, containerised per ADR 16 step 8 (backend/Dockerfile).
   api:
     image: ghcr.io/ioandev/glu-api:${GLU_TAG:-edge} # same GLU_TAG pin as web
@@ -129,11 +167,32 @@ services:
       # response can never regress into Express's stack-trace HTML because
       # someone overrode the image's env (2026-07-25 security audit, F-5).
       NODE_ENV: production
-      VIRTUAL_HOST: ioan.dev
-      # A longer prefix than the web tier's, which is the whole routing rule.
-      VIRTUAL_PATH: /glu/api
-      VIRTUAL_PORT: "4000"
-    # NO published port — nginx-proxy routes /glu/api/* here.
+      # ONE container serving BOTH apps (ADR 46: the Express app mounts its
+      # router once per app, at /glu/api and /isa/api). `VIRTUAL_PATH` is
+      # single-valued, so the two prefixes need `VIRTUAL_HOST_MULTIPORTS` —
+      # which REPLACES VIRTUAL_HOST/VIRTUAL_PATH/VIRTUAL_PORT here; mixing the
+      # two forms is what upstream warns against. Both prefixes are longer
+      # than their web tier's, which is the whole routing rule.
+      #
+      # FALLBACK (ADR 50): if multiports misbehaves on the box, delete this
+      # block, restore `VIRTUAL_HOST: ioan.dev` + `VIRTUAL_PATH: /glu/api` +
+      # `VIRTUAL_PORT: "4000"` here, and add a second `api-isa` service from
+      # the SAME image with `BASE_PATH: /isa` and `VIRTUAL_PATH: /isa/api`.
+      # No code change is needed either way — see deploy/SERVER.md.
+      VIRTUAL_HOST_MULTIPORTS: |-
+        ioan.dev:
+          "/glu/api":
+            port: 4000
+          "/isa/api":
+            port: 4000
+      # ISA's own Todoist registration (ADR 50). A registration holds exactly
+      # one redirect URI, so the two apps cannot share one. Absent, /isa's
+      # Todoist surface is a clean logged-out state (ADR 11) — the deploy does
+      # not wait on it.
+      ISA_TODOIST_CLIENT_ID: ${ISA_TODOIST_CLIENT_ID:-}
+      ISA_TODOIST_CLIENT_SECRET: ${ISA_TODOIST_CLIENT_SECRET:-}
+      ISA_TODOIST_VERIFICATION_TOKEN: ${ISA_TODOIST_VERIFICATION_TOKEN:-}
+    # NO published port — nginx-proxy routes /glu/api/* and /isa/api/* here.
     healthcheck:
       # The router mounts at /glu/api, so a probe on a bare /healthz 404s —
       # the same trap the web tier's basePath sets.

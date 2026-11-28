@@ -1,6 +1,8 @@
 import { buildChromeStylesheet } from "./stylesheet";
 import { CHROME_IDS, DEFAULT_CHROME_ID } from "./types";
-import { CLOCKS, DEFAULT_CLOCK_ID } from "@/clocks/registry";
+import { CLOCKS, DEFAULT_CLOCK_ID } from "@mode/clocks";
+import { BLOB_PREFIX } from "@/lib/appMode";
+import { CURRENT_BLOB_VERSION } from "@/store/storage";
 
 const CLOCK_IDS = CLOCKS.map((clock) => clock.id);
 
@@ -20,7 +22,7 @@ var el=document.documentElement;
 var chrome='${DEFAULT_CHROME_ID}', clock='${DEFAULT_CLOCK_ID}';
 try{
   var raw=null;
-  for(var i=2;i>=1;i--){var v=localStorage.getItem('glu:v'+i);if(v){raw=v;break}}
+  for(var i=${CURRENT_BLOB_VERSION};i>=1;i--){var v=localStorage.getItem('${BLOB_PREFIX}:v'+i);if(v){raw=v;break}}
   var s=raw?(JSON.parse(raw).state||{}):{};
   // Unknown ids fall back rather than landing on a selector with no rule.
   // Both are allowlisted: the blob is hand-editable, so neither id is trusted

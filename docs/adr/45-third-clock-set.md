@@ -174,3 +174,12 @@ construction, so:
       every new palette.
 - [x] No literal count of designs was added anywhere (ADR 42's rule).
 - [x] `just web test`, `just web lint` and `just web build` are green.
+
+
+## Amendment (2026-07-28, ADR 47) — "the readout counts down" binds this sheet
+
+This ADR's law — the digits are always the time remaining — is a rule about
+**the countdown roster**, and it stays absolute there. ADR 47's fourth sheet is
+a genuinely open-ended app's roster: its digits count up because in ISA that is
+the truth, and its labels may say so. The deeper rule is what carries across:
+the digits tell the truth about the timer, and no label may contradict them.

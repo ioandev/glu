@@ -2,7 +2,8 @@ import { ImageResponse } from "next/og";
 import { resolveScheme } from "@/chrome/cssVariables";
 import { studioQuiet } from "@/chrome/modules";
 import { NEUTRAL_CLOCK_THEME } from "@/theme/palette";
-import { PAGE_META, type SiteRoute } from "@/lib/siteMetadata";
+import { APP_NAME, APP_BASE_PATH } from "@/lib/appMode";
+import { PAGE_META, SITE_ORIGIN, type SiteRoute } from "@/lib/siteMetadata";
 
 /**
  * The one Open Graph card, rendered per route at build time (ADR 30).
@@ -144,7 +145,8 @@ export function renderSocialCard(route: SiteRoute) {
               color: c.pageFg,
             }}
           >
-            GLU
+            {/* The app's own name (ADR 49) — GLU or ISA. */}
+            {APP_NAME}
           </div>
         </div>
 
@@ -189,7 +191,7 @@ export function renderSocialCard(route: SiteRoute) {
               color: c.accentText,
             }}
           >
-            ioan.dev/glu
+            {`${SITE_ORIGIN.replace(/^https?:\/\//, "")}${APP_BASE_PATH}`}
           </div>
         </div>
       </div>

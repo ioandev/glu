@@ -231,3 +231,14 @@ the pair stands.
 - The settings ADR's pencil grows again (volume/mute/chime) — it is now
   carrying four line items and should probably be the next thing briefed
   after the Todoist actions ADR.
+
+
+## Amendment (2026-07-28, ADR 48) — GLU-only
+
+Nothing in ISA arrives at a scheduled moment, so the alert stack does not mount
+there: `useSessionAlerts` moved into a GLU-only `CountdownAlerts` component
+(hooks cannot be conditional), Settings' Alerts section is not rendered, and
+the transport's `primeAudio`/`stopAlertSound`/permission calls are gated. The
+machinery is untouched and reusable — an elapsed-milestone chime would drop
+into the same edge-triggered shape — but that is a product decision nobody has
+taken.

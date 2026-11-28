@@ -39,3 +39,32 @@ export interface ClockDefinition {
   /** The scheme the mockup was drawn in; the other is GLU's own design work. */
   nativeScheme: "light" | "dark";
 }
+
+/**
+ * The open roster's props contract (ADR 47). **No `totalMs`, deliberately
+ * absent rather than optional** — ISA's run has no known end, and an optional
+ * total would be a field forty designs must remember not to read, the exact
+ * bug class `clockProgress` exists to kill. Same purity law as `ClockProps`:
+ * no `Date.now()`, no internal timers, the frame tick drives from outside.
+ */
+export interface OpenClockProps {
+  /** Milliseconds elapsed since the run began, pauses excluded (ADR 48). */
+  elapsedMs: number;
+  /** Completed sessions today — a bare count, no target (ADR 07). */
+  session: number;
+  showSession: boolean;
+  state: TimerStatus;
+  /** Optional per-design accent override; defaults come from the design. */
+  accent?: string;
+}
+
+/** `ClockDefinition` minus `showsTotal` — nothing can show what doesn't exist. */
+export interface OpenClockDefinition {
+  id: string;
+  name: string;
+  component: ComponentType<OpenClockProps>;
+  theme: ClockTheme;
+  showsSession: boolean;
+  /** The scheme the mockup was drawn in; the other is GLU's own design work. */
+  nativeScheme: "light" | "dark";
+}

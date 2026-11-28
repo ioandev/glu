@@ -1,8 +1,18 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 /**
- * The dev-only proxy to the Express API (ADR 11 mounts it at `/glu/api`).
+ * Which app this build is (ADR 46). LOCKSTEP: this is the one permitted mirror
+ * of `src/lib/appMode.ts` — the config runs before any bundling exists, so it
+ * cannot import the module. If either side changes, change both; the healthz
+ * `mode` field is the tripwire.
+ */
+const APP_BASE_PATH = process.env.NEXT_PUBLIC_APP_MODE === "isa" ? "/isa" : "/glu";
+
+/**
+ * The dev-only proxy to the Express API (ADR 11 mounts it at `/glu/api`;
+ * ADR 46 adds the `/isa/api` mount to the same process).
  *
  * Next evaluates `rewrites()` at **build** time and bakes the destination into
  * routes-manifest.json — a runtime env var in compose is read far too late to
@@ -13,11 +23,11 @@ import createNextIntlPlugin from "next-intl/plugin";
 const devApiRewrites = async () => [
   {
     // `source` is matched *after* the basePath is stripped, so `/api/:path*`
-    // catches the browser's `/glu/api/...`. The Express server mounts its router
-    // at the full `/glu/api`, so the destination keeps that prefix — `basePath`
-    // does not apply to an absolute rewrite destination.
+    // catches the browser's `/glu/api/...` (or `/isa/api/...`). The Express
+    // server mounts a router at each full prefix, so the destination keeps this
+    // build's — `basePath` does not apply to an absolute rewrite destination.
     source: "/api/:path*",
-    destination: `${process.env.GLU_DEV_API_URL ?? "http://localhost:4000"}/glu/api/:path*`,
+    destination: `${process.env.GLU_DEV_API_URL ?? "http://localhost:4000"}${APP_BASE_PATH}/api/:path*`,
   },
 ];
 
@@ -42,11 +52,52 @@ const securityHeaders = async () => [
   },
 ];
 
+/**
+ * ADR 48's mode seam, in two halves — an **alias**, not a runtime branch,
+ * which is what keeps 86 countdown designs and ADR 21's takeover out of the
+ * ISA bundle (and the 40 open designs out of GLU's).
+ *
+ * `@mode/clocks` is roster data and must stay store-free; `@mode/frame` is the
+ * per-frame hook that needs the store. They are separate entries because the
+ * store reads the roster at module scope, so a single entry closes an
+ * evaluation cycle (see `src/clocks/mode/countdown.ts`).
+ *
+ * Both bundlers are configured: Turbopack is the default, webpack is what
+ * `next build` still falls back to for some targets.
+ */
+const IS_OPEN = APP_BASE_PATH === "/isa";
+const MODE_CLOCKS = IS_OPEN ? "./src/clocks/mode/open.ts" : "./src/clocks/mode/countdown.ts";
+const MODE_FRAME = IS_OPEN
+  ? "./src/clocks/mode/openFrame.tsx"
+  : "./src/clocks/mode/countdownFrame.tsx";
+
 const nextConfig: NextConfig = {
   headers: securityHeaders,
-  // GLU is served from ioan.dev/glu — the subpath is a day-one constraint (ADR 01).
-  // Locally this means the app lives at http://localhost:3000/glu and `/` 404s.
-  basePath: "/glu",
+  turbopack: {
+    resolveAlias: { "@mode/clocks": MODE_CLOCKS, "@mode/frame": MODE_FRAME },
+  },
+  webpack: (config) => {
+    config.resolve ??= {};
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      "@mode/clocks": path.join(process.cwd(), MODE_CLOCKS),
+      "@mode/frame": path.join(process.cwd(), MODE_FRAME),
+    };
+    return config;
+  },
+  // GLU is served from ioan.dev/glu — the subpath is a day-one constraint
+  // (ADR 01). ADR 46 made the *which* subpath a build parameter: the ISA build
+  // lives under /isa. Locally the app is at http://localhost:3000{basePath}
+  // and `/` 404s either way.
+  basePath: APP_BASE_PATH,
+  // Per-mode build directory (ADR 46, recorded deviation). Sharing `.next`
+  // between the two modes corrupts silently: `next build` reuses cached
+  // artifacts across a mode switch and emits a hybrid with both prefixes
+  // baked in, and `next start` serves whatever tree it finds under whatever
+  // basePath *its* env says. Distinct dirs make a stale cache impossible and
+  // let both builds coexist; `next start` still needs the same
+  // NEXT_PUBLIC_APP_MODE as the build it should serve.
+  distDir: APP_BASE_PATH === "/isa" ? ".next-isa" : ".next",
   // Minimal server + node_modules for the runtime image (ADR 16).
   output: "standalone",
   // Caddy strips `Server`; this is the matching header on the Next tier

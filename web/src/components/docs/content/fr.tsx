@@ -1,12 +1,18 @@
 import { DataList, LegalLink, type LegalSection } from "@/components/legal/LegalPage";
+import type { AppMode } from "@/lib/appMode";
 import type { DocumentContent } from "./types";
-import { CLOCK_COUNT } from "@/clocks/registry";
+import { CLOCK_COUNT } from "@mode/clocks";
 
 /**
- * The GLU manual in French — a translation of `en.tsx`, which is the document
- * it is made from (ADR 44). Same sections, same order, same claims: if the
- * English manual gains a paragraph or changes a default, this file changes
- * with it, `updated` included.
+ * The manual in French — a translation of `en.tsx`, which is the document it is
+ * made from (ADR 44). Same sections, same order, same claims: if the English
+ * manual gains a paragraph or changes a default, this file changes with it,
+ * `updated` included.
+ *
+ * Since ADR 49 it is also **two manuals from one file**, exactly as the English
+ * one is: GLU counts down and ISA counts up, so the chapters describing the
+ * timer, the keyboard, what makes a run count and the end-of-run alerts fork,
+ * and everything else is written once and true of both.
  *
  * UI labels are quoted with the wording `src/locales/fr.ts` actually paints —
  * a manual that names a button the app does not have is worse than no manual.
@@ -16,13 +22,13 @@ import { CLOCK_COUNT } from "@/clocks/registry";
  * No `notice`: the manual describes the app rather than binding anyone, so a
  * translated one is simply the manual.
  */
-const updated = "26 juillet 2026";
+const updated = "28 juillet 2026";
 
-const title = "Comment fonctionne GLU";
+const title = (app: string) => `Comment fonctionne ${app}`;
 
-const intro = (
+const intro = (app: string) => (
   <>
-    GLU est un minuteur de concentration conçu pour une tablette posée à côté de vous
+    {app} est un minuteur de concentration conçu pour une tablette posée à côté de vous
     pendant que vous travaillez. Cette page contient tout ce qu’il sait faire — le
     minuteur, la galerie d’horloges, les pastilles d’environnement, le relevé des
     sessions et la connexion Todoist facultative. C’est volontairement une seule
@@ -31,31 +37,49 @@ const intro = (
   </>
 );
 
-const sections: LegalSection[] = [
+const buildSections = (mode: AppMode): LegalSection[] => {
+  const app = mode === "isa" ? "ISA" : "GLU";
+  const open = mode === "isa";
+  return [
   {
-    heading: "Ce qu’est GLU",
+    heading: `Ce qu’est ${app}`,
     body: (
       <>
         <p>
-          Un minuteur pomodoro et un suivi de concentration. Vous choisissez une durée,
-          vous appuyez sur Démarrer et vous travaillez jusqu’à ce que l’horloge atteigne
-          zéro. GLU enregistre la session pour que vous puissiez voir combien vous en
-          avez faites aujourd’hui — et, si vous connectez Todoist, il peut noter le temps
-          sur la tâche sur laquelle vous travailliez.
+          {open ? (
+            <>
+              Un suivi de concentration pour le travail dont la durée n’est pas fixée
+              d’avance. Vous appuyez sur Démarrer, vous faites le travail, et vous
+              appuyez sur Arrêter quand vous avez fini — {app} chronomètre tout, quelle
+              que soit la durée que cela prend. Il enregistre la session pour que vous
+              puissiez voir combien vous en avez faites aujourd’hui — et, si vous
+              connectez Todoist, il peut noter le temps sur la tâche sur laquelle vous
+              travailliez.
+            </>
+          ) : (
+            <>
+              Un minuteur pomodoro et un suivi de concentration. Vous choisissez une
+              durée, vous appuyez sur Démarrer et vous travaillez jusqu’à ce que
+              l’horloge atteigne zéro. {app} enregistre la session pour que vous
+              puissiez voir combien vous en avez faites aujourd’hui — et, si vous
+              connectez Todoist, il peut noter le temps sur la tâche sur laquelle vous
+              travailliez.
+            </>
+          )}
         </p>
         <p>
-          Il n’y a <b>ni compte ni inscription</b>. Tout ce que GLU sait vit dans le
+          Il n’y a <b>ni compte ni inscription</b>. Tout ce que {app} sait vit dans le
           navigateur où vous lisez ceci. C’est un seul écran&#8239;: aucun menu où se
           perdre, aucun tableau de bord, rien à configurer avant que ce soit utile.
         </p>
         <p>
-          La toute première fois que vous ouvrez GLU, il affiche une courte présentation
-          à la place du minuteur, avec un bouton qui vous fait entrer. Vous ne la voyez{" "}
-          <b>qu’une fois par navigateur</b> — ensuite GLU s’ouvre directement sur
-          l’horloge. Elle reste lisible sur{" "}
+          La toute première fois que vous ouvrez {app}, il affiche une courte
+          présentation à la place du minuteur, avec un bouton qui vous fait entrer. Vous
+          ne la voyez <b>qu’une fois par navigateur</b> — ensuite {app} s’ouvre
+          directement sur l’horloge. Elle reste lisible sur{" "}
           <LegalLink href="/welcome">la page de bienvenue</LegalLink> si vous voulez la
           revoir un jour, ou l’envoyer à quelqu’un. Effacer les données de votre
-          navigateur remet cela à zéro comme tout le reste, et GLU vous accueillera de
+          navigateur remet cela à zéro comme tout le reste, et {app} vous accueillera de
           nouveau comme un nouveau venu.
         </p>
       </>
@@ -65,7 +89,7 @@ const sections: LegalSection[] = [
     heading: "L’installer comme une application",
     body: (
       <p>
-        GLU peut être installé sur un écran d’accueil ou sur un bureau —
+        {app} peut être installé sur un écran d’accueil ou sur un bureau —
         «&#8239;Installer l’application&#8239;» dans le menu du navigateur sur Android,
         «&#8239;Sur l’écran d’accueil&#8239;» sur un iPad, la commande d’installation
         dans la barre d’adresse sur un navigateur de bureau — et il s’ouvre alors sans
@@ -80,7 +104,65 @@ const sections: LegalSection[] = [
   },
   {
     heading: "Le minuteur",
-    body: (
+    body: open ? (
+      <>
+        <p>
+          L’horloge démarre à <b>0:00</b> et compte vers le haut. Il n’y a rien à
+          choisir d’abord et aucune durée à fixer&#8239;: {app} est fait pour le travail
+          dont on découvre la durée après coup. Au-delà d’une heure, l’affichage gagne
+          une place —{" "}
+          <code>59:59</code> devient <code>1:00:00</code> — et il continue aussi
+          longtemps que vous.
+        </p>
+        <p>
+          Sous l’horloge, deux boutons — les plus grandes cibles de l’écran, parce que ce
+          sont ceux que vous atteignez sans regarder. Le premier nomme toujours ce qu’il
+          s’apprête à faire&#8239;: <b>Démarrer</b> quand rien ne tourne, <b>Pause</b>{" "}
+          pendant que ça tourne, <b>Reprendre</b> une fois que vous avez mis en pause. Le
+          second est <b>Arrêter</b>, et ici <b>c’est Arrêter qui termine une
+          session</b> — il n’y a pas de zéro à atteindre, une session se termine donc
+          quand vous le décidez.
+        </p>
+        <p>
+          Pendant qu’une session tourne, <b>+1 / +5 / −1 / −5</b> apparaissent sous les
+          boutons. Ils corrigent le temps déjà affiché à l’horloge, pour les fois où vous
+          avez démarré en retard ou oublié de mettre en pause — et comme c’est le temps
+          écoulé qui est enregistré et envoyé à Todoist, ils changent exactement le
+          nombre qui sera consigné. Ils ne feront pas descendre une session sous zéro, et
+          il n’y a rien à corriger avant que vous démarriez&#8239;: ils ne sont donc pas
+          là tant que vous ne l’avez pas fait.
+        </p>
+        <DataList
+          items={[
+            {
+              term: "Au repos",
+              detail: "Rien ne tourne. L’horloge reste à 0:00, prête à démarrer.",
+            },
+            {
+              term: "En cours",
+              detail:
+                "Le compte monte. Les chiffres ne tressautent pas — ils gardent leur largeur.",
+            },
+            {
+              term: "En pause",
+              detail:
+                "Arrêtée là où vous l’avez laissée, et le temps en pause n’est jamais compté. Appuyez sur Reprendre pour repartir à la même seconde.",
+            },
+          ]}
+        />
+        <p>
+          <b>
+            Le minuteur survit à un rechargement, à un capot fermé et à un onglet passé en
+            arrière-plan.
+          </b>{" "}
+          Il compte à partir de l’heure à laquelle il a démarré plutôt qu’à partir de
+          battements qu’il devrait rester éveillé pour recevoir&#8239;: revenir à l’onglet
+          montre donc le vrai temps écoulé, et pas une horloge arrêtée en même temps que
+          l’écran. Une session que vous laissez tourner tourne toujours à votre
+          retour — {app} n’a aucune raison de la terminer à votre place.
+        </p>
+      </>
+    ) : (
       <>
         <p>
           La rangée au-dessus de l’horloge contient les durées prédéfinies — <b>5, 10,
@@ -104,7 +186,7 @@ const sections: LegalSection[] = [
           prédéfinies apparaît dans la rangée comme un bouton supplémentaire à elle,
           sélectionné, et elle y reste au fil des démarrages, arrêts et redémarrages
           jusqu’à ce que vous appuyiez de nouveau sur une durée prédéfinie. Une minute est
-          la plus courte session que GLU retiendra&#8239;; soustraire au-delà sur une
+          la plus courte session que {app} retiendra&#8239;; soustraire au-delà sur une
           horloge qui compte déjà termine simplement la session.
         </p>
         <DataList
@@ -154,11 +236,17 @@ const sections: LegalSection[] = [
         <DataList
           items={[
             { term: "P", detail: "Mettre en pause, ou reprendre une session en pause." },
-            { term: "S", detail: "Arrêter la session en cours." },
+            {
+              term: "S",
+              detail: open
+                ? "Arrêter la session en cours — ce qui, ici, est la façon de la terminer et de l’enregistrer."
+                : "Arrêter la session en cours.",
+            },
             {
               term: "N",
-              detail:
-                "Abandonner ce qui tourne et démarrer une nouvelle session à la durée sélectionnée.",
+              detail: open
+                ? "Abandonner ce qui tourne et repartir de zéro. Rien n’est enregistré — c’est le seul moyen de jeter une session."
+                : "Abandonner ce qui tourne et démarrer une nouvelle session à la durée sélectionnée.",
             },
             {
               term: "Ctrl + C",
@@ -227,7 +315,7 @@ const sections: LegalSection[] = [
         <p>
           Ce qui est allumé quand une session se termine est enregistré avec cette
           session — et, si vous utilisez Todoist et laissez actif le réglage des
-          commentaires de temps, c’est nommé dans le commentaire que GLU
+          commentaires de temps, c’est nommé dans le commentaire que {app}
           publie&#8239;: <i>«&#8239;[25m] You spent 25 minutes on this — with music, on
           headphones&#8239;»</i>.
         </p>
@@ -240,11 +328,25 @@ const sections: LegalSection[] = [
     ),
   },
   {
-    heading: "Les sessions et « Nouvelle journée »",
+    heading: "Les sessions et « Nouvelle journée »",
     body: (
       <>
         <p>
-          Chaque session terminée ajoute un point sous le minuteur, avec un compte à côté.
+          {open ? (
+            <>
+              <b>Une session compte quand vous appuyez sur Arrêter</b>, à condition
+              qu’elle ait duré au moins la <i>Durée minimale à enregistrer</i> réglée dans
+              les Paramètres — une minute, sauf si vous la changez. C’est ce seuil qui
+              garde hors du relevé un Démarrer appuyé par erreur. Une session que vous
+              abandonnez avec <b>N</b> n’est jamais comptée. Chacune de celles qui
+              comptent ajoute un point sous le minuteur, avec un compte à côté.
+            </>
+          ) : (
+            <>
+              Chaque session terminée ajoute un point sous le minuteur, avec un compte à
+              côté.
+            </>
+          )}{" "}
           Au-delà de douze points, le reste est résumé par <code>+N</code> pour qu’une
           journée héroïque ne déforme pas la mise en page. L’interrupteur{" "}
           <b>Afficher les sessions</b> à côté d’eux décide si le compte apparaît aussi sur
@@ -252,7 +354,7 @@ const sections: LegalSection[] = [
         </p>
         <p>
           <b>«&#8239;Nouvelle journée&#8239;» remet le compte à zéro</b>, et vous demande
-          d’abord de confirmer. C’est <b>manuel</b> — GLU ne bascule pas à minuit, parce
+          d’abord de confirmer. C’est <b>manuel</b> — {app} ne bascule pas à minuit, parce
           qu’une journée de concentration commence quand vous vous asseyez, pas quand la
           date change. Travaillez après minuit et c’est toujours la même séance jusqu’à ce
           que vous en décidiez autrement.
@@ -270,12 +372,12 @@ const sections: LegalSection[] = [
       </>
     ),
   },
-  {
+  open ? null : {
     heading: "Les alertes à la fin d’une session",
     body: (
       <>
         <p>
-          Quand une session atteint zéro alors que GLU est ouvert, il joue un
+          Quand une session atteint zéro alors que {app} est ouvert, il joue un
           son — généré dans le navigateur, donc rien n’est téléchargé. Son volume est
           celui de votre appareil.
         </p>
@@ -287,25 +389,25 @@ const sections: LegalSection[] = [
             {
               term: "Son",
               detail:
-                "Carillon (celui par défaut), Cloche, Bois, Montée, Repos, Pulsation, Numérique, Verre ou Grave. Appuyer sur l’un d’eux le joue, pour que vous choisissiez à l’oreille ; appuyer sur celui qui est en train de jouer l’arrête.",
+                "Carillon (celui par défaut), Cloche, Bois, Montée, Repos, Pulsation, Numérique, Verre ou Grave. Appuyer sur l’un d’eux le joue, pour que vous choisissiez à l’oreille ; appuyer sur celui qui est en train de jouer l’arrête.",
             },
             {
               term: "Durée de lecture",
               detail:
-                "Une fois par défaut — le son est joué une seule fois en entier. Choisissez 3, 5, 10 ou 20 secondes et il se répète jusqu’à ce que ce temps soit écoulé ; la dernière répétition va toujours à son terme, elle peut donc durer un instant de plus. Appuyer sur Démarrer, Pause, Reprendre ou Arrêter — ou sur leurs touches — l’interrompt.",
+                "Une fois par défaut — le son est joué une seule fois en entier. Choisissez 3, 5, 10 ou 20 secondes et il se répète jusqu’à ce que ce temps soit écoulé ; la dernière répétition va toujours à son terme, elle peut donc durer un instant de plus. Appuyer sur Démarrer, Pause, Reprendre ou Arrêter — ou sur leurs touches — l’interrompt.",
             },
           ]}
         />
         <p>
           <b>Si l’onglet est en arrière-plan, vous recevez aussi une notification</b>{" "}
-          («&#8239;GLU — c’est l’heure&#8239;»), qui met l’application au premier plan
+          («&#8239;{app} — c’est l’heure&#8239;»), qui met l’application au premier plan
           quand vous cliquez dessus. Une page visible n’est jamais notifiée — vous la
           regardez déjà. Le son fonctionne dans les deux cas.
         </p>
         <p>
           <b>Paramètres → Alertes</b> commence par un interrupteur pour cela. L’activer
           demande la permission à votre navigateur, et le désactiver arrête les
-          notifications sans toucher au son. GLU demande aussi quand vous appuyez sur
+          notifications sans toucher au son. {app} demande aussi quand vous appuyez sur
           Démarrer, trois fois au maximum — après quoi il cesse de demander pour de bon,
           et l’interrupteur devient la voie d’entrée. Si votre navigateur bloque les
           notifications, l’interrupteur le dira, et vous indiquera où le changer.
@@ -319,8 +421,8 @@ const sections: LegalSection[] = [
         <p>
           Sur Android Chrome, la notification est délivrée par un petit assistant en
           arrière-plan qui n’existe que pour cela — il ne stocke rien, ne touche jamais au
-          réseau, et ne change rien d’autre à la façon dont GLU se charge. Sur iPad,
-          Safari n’offre pas de notifications à un onglet de navigateur&#8239;: GLU s’y
+          réseau, et ne change rien d’autre à la façon dont {app} se charge. Sur iPad,
+          Safari n’offre pas de notifications à un onglet de navigateur&#8239;: {app} s’y
           rabat donc sur le son seul — en général l’appareil est de toute façon posé
           devant vous, l’écran maintenu allumé.
         </p>
@@ -341,7 +443,7 @@ const sections: LegalSection[] = [
             {
               term: "Garder l’écran allumé sur le site",
               detail:
-                "Désactivé par défaut. Garde l’écran allumé tant que GLU est ouvert, minuteur ou pas — le réglage pour un appareil qui vit sur votre bureau en affichant l’horloge.",
+                `Désactivé par défaut. Garde l’écran allumé tant que ${app} est ouvert, minuteur ou pas — le réglage pour un appareil qui vit sur votre bureau en affichant l’horloge.`,
             },
             {
               term: "Le garder allumé quand le minuteur tourne",
@@ -358,7 +460,7 @@ const sections: LegalSection[] = [
       </>
     ),
   },
-  {
+  open ? null : {
     heading: "La dernière minute",
     body: (
       <>
@@ -388,7 +490,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          GLU fonctionne très bien tout seul. Connecter{" "}
+          {app} fonctionne très bien tout seul. Connecter{" "}
           <LegalLink href="https://todoist.com">Todoist</LegalLink> ajoute une liste de
           tâches à côté du minuteur, pour que ce que vous chronométrez ait un nom.
         </p>
@@ -396,7 +498,7 @@ const sections: LegalSection[] = [
           <b>Se connecter&#8239;:</b> le bouton <i>Se connecter avec Todoist</i> dans la
           zone en haut à droite, ou <b>Paramètres → Todoist</b>. Vous approuvez la
           connexion sur l’écran de Todoist lui-même. Déconnectez-vous depuis la même ligne
-          de paramètres, ou révoquez GLU depuis Todoist — l’un ou l’autre suffit, et la
+          de paramètres, ou révoquez {app} depuis Todoist — l’un ou l’autre suffit, et la
           révocation fonctionne sans toucher du tout à cette application.
         </p>
         <DataList
@@ -404,17 +506,17 @@ const sections: LegalSection[] = [
             {
               term: "Choisir ce qui s’affiche",
               detail:
-                "L’icône d’outils ouvre le sélecteur de source : un filtre, une étiquette ou un projet. Un projet regroupe ses tâches sous un en-tête par section, dans l’ordre, les tâches sans section en premier. Un filtre ou une étiquette regroupe aussi chaque tâche par projet — « Travail / Aujourd’hui », ou simplement « Travail » quand la tâche n’a pas de section — puisque l’un de ses résultats peut appartenir à n’importe quel projet, et l’ordre est celui que Todoist applique par défaut : la priorité d’abord, puis la date, puis l’échéance, puis la place de la tâche dans vos projets, à ceci près qu’un filtre construit autour de dates reste ici trié par priorité d’abord. Les longues listes affichent les 200 premières tâches et le disent.",
+                "L’icône d’outils ouvre le sélecteur de source : un filtre, une étiquette ou un projet. Un projet regroupe ses tâches sous un en-tête par section, dans l’ordre, les tâches sans section en premier. Un filtre ou une étiquette regroupe aussi chaque tâche par projet — « Travail / Aujourd’hui », ou simplement « Travail » quand la tâche n’a pas de section — puisque l’un de ses résultats peut appartenir à n’importe quel projet, et l’ordre est celui que Todoist applique par défaut : la priorité d’abord, puis la date, puis l’échéance, puis la place de la tâche dans vos projets, à ceci près qu’un filtre construit autour de dates reste ici trié par priorité d’abord. Les longues listes affichent les 200 premières tâches et le disent.",
             },
             {
               term: "Raccourcir une longue section",
               detail:
-                "Paramètres → Tâches limite le nombre de tâches qu’une section affiche — 10, 20, 50, 100, ou toutes, ce qui est le réglage par défaut. Ce qui dépasse la limite se cache derrière une ligne « +N de plus » sur laquelle appuyer pour voir le reste de cette section ; la visite suivante repart plafonnée.",
+                "Paramètres → Tâches limite le nombre de tâches qu’une section affiche — 10, 20, 50, 100, ou toutes, ce qui est le réglage par défaut. Ce qui dépasse la limite se cache derrière une ligne « +N de plus » sur laquelle appuyer pour voir le reste de cette section ; la visite suivante repart plafonnée.",
             },
             {
               term: "Actualiser la liste",
               detail:
-                "La liste se recharge quand vous choisissez une source et chaque fois que vous revenez à l’onglet — elle n’interroge jamais en arrière-plan. Pour la demander vous-même, tirez la liste vers le bas avec un doigt jusqu’à ce que l’icône d’actualisation se remplisse, puis lâchez : elle tourne jusqu’à l’arrivée de la nouvelle liste, puis s’efface. L’icône d’actualisation dans le coin en haut à droite fait exactement la même chose.",
+                "La liste se recharge quand vous choisissez une source et chaque fois que vous revenez à l’onglet — elle n’interroge jamais en arrière-plan. Pour la demander vous-même, tirez la liste vers le bas avec un doigt jusqu’à ce que l’icône d’actualisation se remplisse, puis lâchez : elle tourne jusqu’à l’arrivée de la nouvelle liste, puis s’efface. L’icône d’actualisation dans le coin en haut à droite fait exactement la même chose.",
             },
             {
               term: "Terminer une tâche",
@@ -424,18 +526,18 @@ const sections: LegalSection[] = [
             {
               term: "Cibler une tâche",
               detail:
-                "Le bouton de ciblage épingle une tâche au-dessus de la liste. C’est la tâche sur laquelle un commentaire de temps est publié, et sa carte porte le total courant du temps que GLU y a enregistré.",
+                `Le bouton de ciblage épingle une tâche au-dessus de la liste. C’est la tâche sur laquelle un commentaire de temps est publié, et sa carte porte le total courant du temps que ${app} y a enregistré.`,
             },
             {
               term: "Le détail d’une tâche",
               detail:
-                "Appuyer sur une carte ouvre sa description et ses commentaires — images comprises — dans un panneau sur tablette, en plein écran sur un affichage étroit. C’est en lecture seule ; rien là-dedans ne modifie votre tâche.",
+                "Appuyer sur une carte ouvre sa description et ses commentaires — images comprises — dans un panneau sur tablette, en plein écran sur un affichage étroit. C’est en lecture seule ; rien là-dedans ne modifie votre tâche.",
             },
           ]}
         />
         <p>
           <b>Les commentaires de temps.</b> Quand une session se termine avec une tâche
-          ciblée, GLU y publie un commentaire&#8239;:{" "}
+          ciblée, {app} y publie un commentaire&#8239;:{" "}
           <code>[25m] You spent 25 minutes on this</code>. Il attend deux ou trois
           secondes avant d’envoyer — la barre d’annulation peut l’annuler purement et
           simplement dans cette fenêtre — et pendant quelques secondes après son arrivée,
@@ -447,14 +549,14 @@ const sections: LegalSection[] = [
           commentaire exact que vous obtiendrez.
         </p>
         <p>
-          GLU n’écrit jamais que ces deux choses — un commentaire de temps, et terminer ou
-          rouvrir une tâche — et uniquement quand vous le lui demandez. Il ne peut pas
-          publier de texte arbitraire&#8239;: la phrase est composée sur le serveur de GLU
-          à partir des nombres et des pastilles, jamais saisie par la page. Votre
+          {app} n’écrit jamais que ces deux choses — un commentaire de temps, et terminer
+          ou rouvrir une tâche — et uniquement quand vous le lui demandez. Il ne peut pas
+          publier de texte arbitraire&#8239;: la phrase est composée par son propre
+          serveur à partir des nombres et des pastilles, jamais saisie par la page. Votre
           connexion Todoist est conservée dans un cookie chiffré que votre navigateur ne
-          peut pas lire et que le serveur de GLU ne stocke pas&#8239;; tout le trafic vers
-          Todoist passe par ce serveur, si bien que le jeton de votre compte n’atteint
-          jamais la page. La{" "}
+          peut pas lire et que ce serveur ne stocke pas&#8239;; tout le trafic vers
+          Todoist y passe, si bien que le jeton de votre compte n’atteint jamais la
+          page. La{" "}
           <LegalLink href="/privacy">Politique de confidentialité</LegalLink> dit le
           reste.
         </p>
@@ -489,7 +591,7 @@ const sections: LegalSection[] = [
         </p>
         <DataList
           items={[
-            { term: "GitHub", detail: "Le code source. GLU est open source." },
+            { term: "GitHub", detail: `Le code source. ${app} est open source.` },
             { term: "Apparence", detail: "Sombre ou clair, retenu d’une visite à l’autre." },
             { term: "Manuel", detail: "Cette page." },
             {
@@ -513,8 +615,8 @@ const sections: LegalSection[] = [
       <ul>
         <li>
           <b>Pas de synchronisation.</b> Votre historique vit dans un navigateur, sur un
-          appareil. Un autre navigateur, un autre appareil ou une fenêtre privée est un
-          GLU différent, et vide.
+          appareil. Un autre navigateur, un autre appareil ou une fenêtre privée est un{" "}
+          {app} différent, et vide.
         </li>
         <li>
           <b>Pas de mode hors ligne.</b> Installé ou non, il a besoin d’une connexion pour
@@ -522,7 +624,7 @@ const sections: LegalSection[] = [
         </li>
         <li>
           <b>Quatre-vingt-dix jours.</b> L’archive n’en garde pas plus, et effacer les
-          données du site efface tout. Voyez GLU comme un moyen de regarder le travail
+          données du site efface tout. Voyez {app} comme un moyen de regarder le travail
           d’aujourd’hui, pas comme un registre officiel — les{" "}
           <LegalLink href="/terms">Conditions d’utilisation</LegalLink> disent la même
           chose en termes plus formels.
@@ -544,15 +646,22 @@ const sections: LegalSection[] = [
     body: (
       <p>
         La <LegalLink href="/privacy">Politique de confidentialité</LegalLink> expose
-        exactement ce que GLU manipule, ce qui reste sur votre appareil et ce qu’il écrit
-        dans Todoist. Les <LegalLink href="/terms">Conditions d’utilisation</LegalLink>{" "}
-        couvrent l’usage de l’application hébergée. Les deux sont liées à la fin de cette
-        page, et depuis le tiroir.
+        exactement ce que {app} manipule, ce qui reste sur votre appareil et ce qu’il
+        écrit dans Todoist. Les{" "}
+        <LegalLink href="/terms">Conditions d’utilisation</LegalLink> couvrent l’usage de
+        l’application hébergée. Les deux sont liées à la fin de cette page, et depuis le
+        tiroir.
       </p>
     ),
   },
-];
+  ].filter(Boolean) as LegalSection[];
+};
 
-const content: DocumentContent = { updated, title, intro, sections };
-
-export default content;
+/**
+ * The manual, in French. No `notice`: the manual describes the app rather than
+ * binding anyone, so a translated one is simply the manual.
+ */
+export function buildDocs(mode: AppMode): DocumentContent {
+  const app = mode === "isa" ? "ISA" : "GLU";
+  return { updated, title: title(app), intro: intro(app), sections: buildSections(mode) };
+}

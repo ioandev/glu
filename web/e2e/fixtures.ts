@@ -1,5 +1,14 @@
 import { test as base, expect, type Page } from "@playwright/test";
 
+/**
+ * Which app this run drives (ADR 46/48). `E2E_APP_MODE=isa` points the suite at
+ * the ISA build: same fixtures, same helpers, different blob prefix — and the
+ * `playwright.config.ts` that reads the same variable serves `/isa` and its own
+ * spec directory. Unset means GLU, so nothing about the existing suite moves.
+ */
+export const APP_MODE = process.env.E2E_APP_MODE === "isa" ? "isa" : "glu";
+export const BLOB_PREFIX = APP_MODE;
+
 export type SeededBlob = {
   version: number;
   state: Record<string, unknown>;
@@ -52,15 +61,15 @@ async function openPath(page: Page, baseURL: string | undefined, path = ".") {
   // "only-if-nothing-there" guard skip, silently replacing every seeded blob
   // with this stub. The guard below is the mirror image: an explicit seed wins,
   // untouched.
-  await page.addInitScript(() => {
-    const seeded = Object.keys(window.localStorage).some((k) => k.startsWith("glu:v"));
+  await page.addInitScript((prefix) => {
+    const seeded = Object.keys(window.localStorage).some((k) => k.startsWith(`${prefix}:v`));
     if (seeded) return;
     // A partial state is fine — `persist` merges it over the store's defaults.
     window.localStorage.setItem(
-      "glu:v2",
+      `${prefix}:v2`,
       JSON.stringify({ state: { hasEnteredApp: true }, version: 2 }),
     );
-  });
+  }, BLOB_PREFIX);
   // `load`, not `networkidle`: the app keeps no long-lived connections, and
   // networkidle is both discouraged by Playwright and hostage to any single
   // slow request (the Todoist `/status` probe, for one). Every assertion after
@@ -81,8 +90,11 @@ export const test = base.extend<GluFixtures>({
    * *more* faithful than the alternative: in production every request arrives
    * with a proxy-set client header, which is precisely what this sends.
    *
-   * `X-Glu-Client-IP` is the explicit override in the resolution chain, and it
-   * is deliberately not an address any real client could hold.
+   * `X-Glu-Client-IP` is deliberately not an address any real client could
+   * hold. The app only reads it because `playwright.config.ts` starts the
+   * server with `CLIENT_IP_HEADER=x-glu-client-ip` (ADR 24 amendment,
+   * 2026-11-23); everywhere else a browser-sent copy is ignored, so a run
+   * against a deployed URL (`E2E_BASE_URL`) shares one real-IP bucket.
    */
   extraHTTPHeaders: async ({}, use, testInfo) => {
     await use({ "x-glu-client-ip": `e2e-w${testInfo.workerIndex}-${testInfo.testId}` });
@@ -120,13 +132,13 @@ export const test = base.extend<GluFixtures>({
       // plant when nothing is there — otherwise a `page.reload()` silently
       // restores the seed and every reload assertion passes vacuously.
       await page.addInitScript(
-        ([key, value]) => {
+        ([key, value, prefix]) => {
           const alreadySeeded = Object.keys(window.localStorage).some((k) =>
-            k.startsWith("glu:v"),
+            k.startsWith(`${prefix}:v`),
           );
           if (!alreadySeeded) window.localStorage.setItem(key as string, value as string);
         },
-        [`glu:v${version}`, JSON.stringify(blob)] as const,
+        [`${BLOB_PREFIX}:v${version}`, JSON.stringify(blob), BLOB_PREFIX] as const,
       );
     });
   },
@@ -195,9 +207,12 @@ export const seed = (patch: Record<string, unknown> = {}, version = 2): SeededBl
 
 /** Reads the persisted blob out of the running page. */
 export async function readBlob(page: Page, version = 2) {
-  return page.evaluate((v) => {
-    const raw = window.localStorage.getItem(`glu:v${v}`);
-    return raw ? JSON.parse(raw).state : null;
-  }, version);
+  return page.evaluate(
+    ([v, prefix]) => {
+      const raw = window.localStorage.getItem(`${prefix}:v${v}`);
+      return raw ? JSON.parse(raw).state : null;
+    },
+    [version, BLOB_PREFIX] as const,
+  );
 }
 

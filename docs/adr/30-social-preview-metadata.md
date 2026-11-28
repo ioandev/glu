@@ -305,3 +305,16 @@ description advertises features to someone who has not yet been told what GLU
 is. It still does, and that is now correct, because there is a page whose whole
 job is telling them — and `SiteRoute` being a union type is what made adding it
 a compiler error until every table had an entry.
+
+
+## Amendment (2026-07-28, ADR 49) — one table per app
+
+`SITE_NAME` is `APP_NAME`, and `PAGE_META`/`SITE_TITLE`/`META_KEYS` are
+mode-selected: two literal tables side by side in `siteMetadata.ts`, because
+they are copy and this ADR's rule is that copy lives in one place. The social
+card renders `APP_NAME` as its wordmark and `ioan.dev{BASE_PATH}` as its URL
+line; the manifest's `id`/`start_url`/`scope`/`name` follow the mode, which is
+what makes the two apps separately installable. One trap found the hard way:
+`PAGE_META.description` is contracted to be the sentence the page *shows*, and
+the manifest and layout defaults take it literally without running a formatter
+— so the shared documents' `{app}` is interpolated where the table is built.

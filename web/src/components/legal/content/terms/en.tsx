@@ -4,13 +4,15 @@ import { CONTACT_EMAIL, UPDATED } from "../privacy/en";
 
 const sections: LegalSection[] = [
   {
-    heading: "1. Who runs GLU",
+    heading: "1. Who runs GLU and ISA",
     body: (
       <p>
-        GLU (the &ldquo;Service&rdquo;) is a personal, non-commercial project operated by
-        Ioan Biticu (&ldquo;I&rdquo;, &ldquo;me&rdquo;) at <code>ioan.dev/glu</code>. It is
-        a tablet-first pomodoro and focus tracker, offered free of charge and built in the
-        open. You can reach me at{" "}
+        GLU and ISA (together, the &ldquo;Service&rdquo;) are a personal, non-commercial
+        project operated by Ioan Biticu (&ldquo;I&rdquo;, &ldquo;me&rdquo;) at{" "}
+        <code>ioan.dev/glu</code> and <code>ioan.dev/isa</code>. These Terms cover both.
+        They are tablet-first focus trackers — GLU counts a chosen length down, ISA times
+        open-ended work — offered free of charge and built in the open. You can reach me
+        at{" "}
         <LegalLink href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</LegalLink>.
       </p>
     ),

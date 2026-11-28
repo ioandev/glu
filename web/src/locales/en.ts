@@ -29,7 +29,7 @@ const messages = {
     sectionAriaLabel: "Language settings",
     label: "Language",
     description:
-      "The language GLU is shown in. “Automatic” follows the language your browser asks for.",
+      "The language {app} is shown in. “Automatic” follows the language your browser asks for.",
     automatic: "Automatic",
   },
 
@@ -53,7 +53,7 @@ const messages = {
     screenAriaLabel: "Screen settings",
     screenTitle: "Screen",
     stayAwakeAlwaysLabel: "Stay awake on the website",
-    stayAwakeAlwaysDescription: "Keeps the screen on for as long as GLU is open, timer or no timer.",
+    stayAwakeAlwaysDescription: "Keeps the screen on for as long as {app} is open, timer or no timer.",
     stayAwakeRunningLabel: "Stay awake when the timer is running",
     stayAwakeRunningDescription:
       "Keeps it on during a run, and for five minutes after it pauses or ends.",
@@ -69,7 +69,7 @@ const messages = {
     minutesShort: "{count} min",
     sayHowYouWorkedLabel: "Say how you worked",
     sayHowYouWorkedDescription:
-      "Adds your environment toggles to the comment GLU posts on the focused task.",
+      "Adds your environment toggles to the comment {app} posts on the focused task.",
     previewOn: "On",
     previewOff: "Off",
     // The two live previews. `label` is "On"/"Off" above; the suffix says
@@ -273,6 +273,77 @@ const messages = {
     logInProgress: "min {minute} — in progress…",
     logLogged: "min {minute} — logged ✓",
 
+    // ── The open roster (ADR 47) — ISA's faces. On these the digits genuinely
+    // count up, so the labels may say so; ADR 45's wording law binds the
+    // countdown roster only.
+    openSweepLabel: "and counting",
+    openChronoLabel: "running",
+    openSplitFlapLabel: "time in · open-ended",
+    openOdometerLabel: "seconds of focus",
+    openTallyLabel: "so far",
+    openTallyMore: "+{count} more",
+    openPebblesLabel: "minutes gathered",
+    openLapsLap: "lap {lap}",
+    openBroadsideLabel: "open session",
+    openBroadsideMinSec: "min {sec} sec",
+    openBroadsideFooter: "no finish line · just flow",
+    openPulseBeats: "{count, number} beats deep",
+    openWaveformLabel: "live",
+    openLogInProgress: "> min {minute} — in progress…",
+    openLogLogged: "min {minute} — logged ✓",
+    openNeonLabel: "still going",
+    openNeonFooter: "no closing time",
+    openBreathIn: "breathe in",
+    openBreathOut: "breathe out",
+    openLunarCaption: "cycle {cycle, number} · still waxing",
+    openDiurnalLabel: "the sky moves on",
+    openTempoBeat: "beat {beats, number}",
+    openRotorLabel: "in motion",
+    openPaceLabel: "focus pace",
+    openPaceCount: "{steps, number}",
+    openPaceCaption: "mental steps · {time} in",
+    openDistanceTitle: "focus odyssey",
+    openDistanceKm: "{km, number, oneDecimal}",
+    openDistanceUnit: "kilometres of thought",
+    openDistanceLabel: "steady speed",
+    openRingsLabel: "growing old-growth",
+    openWaxLabel: "wax keeps pooling",
+    openTokensLabel: "earned, uncapped",
+    openTokensFirst: "first at 5 min",
+    openWordsLead: "you’ve been at it for",
+    openWordsSeconds: "{spelled} {count, plural, one {second} other {seconds}}",
+    openWordsSentence: "{spelled} {count, plural, one {minute} other {minutes}}",
+    openWordsHours: "{count, plural, one {an hour} other {{spelled} hours}}",
+    openWordsHoursMinutes:
+      "{hours, plural, one {an hour} other {{spelledHours} hours}} and {spelledMinutes} {minutes, plural, one {minute} other {minutes}}",
+    openWordsTail: "and counting · no deadline",
+    openTickerLabel: "seconds stream past",
+    openElevatorLabel: "floors of focus · no roof",
+    openArcadeLabel: "hi-score mode",
+    openArcadeTime: "time {time} · no game over",
+    openBinaryMin: "min",
+    openBinarySec: "sec",
+    openBinaryLabel: "base 2",
+    openEchoLabel: "every 10 seconds",
+    openLineNext: "next stop · {count} min",
+    openDominoesTipped: "{count} tipped · more coming",
+    openCoilWind: "wind {cycle}",
+    openConstellationCount: "{count, plural, one {# star} other {# stars}} and rising",
+    openDeckMinutes: "{count, plural, one {minute} other {minutes}}",
+    openDeckKeepDealing: "{time} · keep dealing",
+    openPassesPass: "pass {number}",
+    openCometDialLabel: "round and round",
+    openVuFocusLevel: "focus level",
+    openVuLabel: "signal hot",
+    openBlinkLabel: "until you say stop",
+    openZenSeconds: "{spelled} {count, plural, one {second} other {seconds}}",
+    openZenMinutes: "{spelled} {count, plural, one {minute} other {minutes}}",
+    openZenHoursOnly: "{hours, plural, one {an hour} other {{spelledHours} hours}}",
+    openZenHoursMinutes:
+      "{hours, plural, one {an hour} other {{spelledHours} hours}} and {spelledMinutes} {minutes, plural, one {minute} other {minutes}}",
+    openZenLabel: "there is only the work",
+    openCometOrbit: "orbit {number}",
+
     // Words spells its number out; see `wordsNumbers.ts` for the tables.
     wordsUnderAMinute: "less than a minute of focus left",
     wordsSentence: "about {spelled} {count, plural, one {minute} other {minutes}} of focus left",
@@ -282,7 +353,7 @@ const messages = {
     openHeader: "Open header",
     closeHeader: "Close header",
     // The product name. Never translated, in any language.
-    drawerTitle: "GLU",
+    drawerTitle: "{app}",
     loading: "Loading…",
     github: "GitHub",
     appearance: "Appearance",
@@ -338,13 +409,26 @@ const messages = {
       "Pick a length, press start, and work until the clock runs out. GLU is a pomodoro timer with dozens of clock designs and no account — the record stays on your device.",
     privacyTitle: "Privacy Policy",
     privacyDescription:
-      "What GLU handles, where it goes, and what it never does. No accounts, no analytics, history stored on your own device.",
+      "What {app} handles, where it goes, and what it never does. No accounts, no analytics, history stored on your own device.",
     termsTitle: "Terms of Service",
     termsDescription:
-      "The terms for using GLU: a free personal focus timer, provided as-is, with your data on your device and your Todoist account your own.",
+      "The terms for using {app}: a free personal focus timer, provided as-is, with your data on your device and your Todoist account your own.",
     docsTitle: "How GLU works",
     docsDescription:
       "The GLU manual: the timer and its shortcuts, the clock gallery, environment toggles, the session record, alerts, and the optional Todoist connection.",
+
+    // ── ISA's own claims (ADR 49). A second app, so a second set — not the
+    // first set with the name swapped: nothing here promises a length to pick
+    // or a clock that runs out.
+    isaHomeTitle: "ISA — an open-ended focus timer",
+    isaHomeDescription:
+      "A tablet-first open-ended focus timer: press start, work as long as it takes, stop when you are done. Dozens of clock designs, a session record that stays on your device, and optional Todoist time logging.",
+    isaWelcomeTitle: "A timer that runs as long as the work does",
+    isaWelcomeDescription:
+      "Press start, do the work, and stop when you are done — ISA times the whole of it, however long that is. Dozens of clock designs and no account; the record stays on your device.",
+    isaDocsTitle: "How ISA works",
+    isaDocsDescription:
+      "The ISA manual: the open-ended timer and its shortcuts, the clock gallery, environment toggles, the session record, and the optional Todoist connection.",
   },
 
   welcome: {
@@ -352,6 +436,12 @@ const messages = {
     headline: "A focus timer for the tablet on your desk.",
     sub: "Pick a length, press start, and work until the clock runs out. GLU keeps the record on the device you focused on — no account, no sign-up, nothing to configure before it is useful.",
     cta: "Start focusing",
+
+    // ── ISA's pitch (ADR 49). The three lines that promise something the open
+    // timer cannot: a length to pick, and a clock that runs out.
+    isaEyebrow: "Open-ended focus timer",
+    isaHeadline: "A timer that runs as long as the work does.",
+    isaSub: "Press start, do the work, and stop when you are done — ISA times the whole of it, however long that is. It keeps the record on the device you focused on: no account, no sign-up, nothing to configure before it is useful.",
 
     featureClockTitle: "The clock is the page",
     featureClockBody:
@@ -361,20 +451,20 @@ const messages = {
       "Six chips — <b>music, podcast, TV, silence, noise, headphones</b> — record the room you focused in. It takes one tap, and it turns a pile of identical sessions into something you can actually read back.",
     featureRecordTitle: "Your record stays yours",
     featureRecordBody:
-      "Sessions are counted per day and kept in <b>this browser</b>. There is no account to make, no server holding a copy, and no analytics watching you work. Clearing your browser data is all it takes to erase GLU.",
+      "Sessions are counted per day and kept in <b>this browser</b>. There is no account to make, no server holding a copy, and no analytics watching you work. Clearing your browser data is all it takes to erase {app}.",
     featureTodoistTitle: "Todoist, only if you want it",
     featureTodoistBody:
-      "Connect Todoist and you can pin the task you are working on, then let GLU post the time to it as a comment when the run ends. Skip it and every other part of GLU works exactly the same.",
+      "Connect Todoist and you can pin the task you are working on, then let {app} post the time to it as a comment when the run ends. Skip it and every other part of {app} works exactly the same.",
 
     installNote:
-      "<b>Install it.</b> Look for the install icon in your browser’s address bar, or “Add to Home Screen” on an iPad, and GLU opens full-screen like an app — no browser bar. It is <b>not</b> an offline app, though: installed or not, it needs a connection to start.",
-    aboutNavAriaLabel: "About GLU",
-    footnote: "GLU is free and open source.",
+      "<b>Install it.</b> Look for the install icon in your browser’s address bar, or “Add to Home Screen” on an iPad, and {app} opens full-screen like an app — no browser bar. It is <b>not</b> an offline app, though: installed or not, it needs a connection to start.",
+    aboutNavAriaLabel: "About {app}",
+    footnote: "{app} is free and open source.",
   },
 
   document: {
     lastUpdated: "Last updated: {date}",
-    backToGlu: "← Back to GLU",
+    backToApp: "← Back to {app}",
     footerAriaLabel: "Legal",
     welcome: "Welcome",
     documentation: "Documentation",

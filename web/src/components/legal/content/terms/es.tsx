@@ -3,7 +3,7 @@ import type { DocumentContent } from "@/components/docs/content/types";
 import { CONTACT_EMAIL } from "../privacy/en";
 
 /** Los Términos en español (ADR 44) — traducción; el texto inglés es el que rige. */
-const UPDATED = "25 de julio de 2026";
+const UPDATED = "28 de julio de 2026";
 
 const sections: LegalSection[] = [
   {
@@ -11,7 +11,8 @@ const sections: LegalSection[] = [
     body: (
       <p>
         GLU (el «Servicio») es un proyecto personal y no comercial gestionado por
-        Ioan Biticu («yo», «mí») en <code>ioan.dev/glu</code>. Es un pomodoro y
+        Ioan Biticu («yo», «mí») en <code>ioan.dev/glu</code> y{" "}
+        <code>ioan.dev/isa</code>. Estos Términos cubren ambos. Es un pomodoro y
         registro de concentración pensado ante todo para tablet, ofrecido de forma
         gratuita y desarrollado en abierto. Puedes escribirme a{" "}
         <LegalLink href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</LegalLink>.

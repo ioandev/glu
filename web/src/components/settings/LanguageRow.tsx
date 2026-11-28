@@ -14,6 +14,7 @@ import {
 } from "@/lib/locale";
 import { useGluStore } from "@/store/gluStore";
 import classes from "./settings.module.css";
+import { APP_NAME } from "@/lib/appMode";
 
 /**
  * Settings → Language (ADR 44).
@@ -92,7 +93,7 @@ export function LanguageRow() {
         {t("label")}
       </Text>
       <Text component="span" className={classes.fieldDescription}>
-        {t("description")}
+        {t("description", { app: APP_NAME })}
       </Text>
       {/*
        * A `Select`, and the only settings row that is not a `SegmentedControl`

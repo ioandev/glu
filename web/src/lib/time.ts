@@ -1,5 +1,6 @@
 export const SECOND = 1000;
 export const MINUTE = 60 * SECOND;
+export const HOUR = 60 * MINUTE;
 
 /** Preset durations offered above the clock (ADR 02 — deliberately no 25). */
 export const PRESET_MINUTES = [5, 10, 15, 20, 30, 45, 60] as const;
@@ -74,6 +75,31 @@ export function formatMmSs(totalSeconds: number): string {
 /** Convenience: milliseconds straight to mm:ss with the ceiling rule applied. */
 export function formatRemaining(remainingMs: number): string {
   return formatMmSs(remainingSeconds(remainingMs));
+}
+
+/**
+ * Whole seconds elapsed, rounded **down** (ADR 47) — the mirror of
+ * `remainingSeconds`'s ceiling: a stopwatch that reads 0:01 the instant you
+ * press Start reads as the same bug 19:59-at-start did (ADR 02's rule, both
+ * directions).
+ */
+export function elapsedWholeSeconds(elapsedMs: number): number {
+  return Math.max(0, Math.floor(elapsedMs / SECOND));
+}
+
+/**
+ * The single elapsed formatter (ADR 47). Grows `0:00` → `59:59` → `1:00:00` →
+ * `h:mm:ss`, deliberately **uncapped**: `MAX_DISPLAY_SECONDS` is a countdown
+ * law (the ladder ends at 99 minutes), and an open run has no ladder. Input is
+ * whole seconds; floor the milliseconds with `elapsedWholeSeconds` first.
+ */
+export function formatElapsed(totalSeconds: number): string {
+  const total = Math.max(0, Math.floor(totalSeconds));
+  const ss = String(total % 60).padStart(2, "0");
+  const totalMinutes = Math.floor(total / 60);
+  if (totalMinutes < 60) return `${totalMinutes}:${ss}`;
+  const mm = String(totalMinutes % 60).padStart(2, "0");
+  return `${Math.floor(totalMinutes / 60)}:${mm}:${ss}`;
 }
 
 /**

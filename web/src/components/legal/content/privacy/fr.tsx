@@ -10,7 +10,7 @@ import { CONTACT_EMAIL } from "./en";
  * bug, not a style choice: every claim here has to be the same claim, in the
  * same section, in the same order.
  */
-const UPDATED = "25 juillet 2026";
+const UPDATED = "28 juillet 2026";
 
 const sections: LegalSection[] = [
   {
@@ -41,9 +41,10 @@ const sections: LegalSection[] = [
     heading: "2. Qui est responsable",
     body: (
       <p>
-        GLU est un projet personnel et non commercial exploité par Ioan Biticu, servi à
-        l’adresse <code>ioan.dev/glu</code>. Pour toute question ou demande relative à la
-        confidentialité, écrivez à{" "}
+        GLU et ISA sont un projet personnel et non commercial exploité par Ioan Biticu,
+        servi aux adresses <code>ioan.dev/glu</code> et <code>ioan.dev/isa</code>. La
+        présente politique s’applique aux deux. Pour toute question ou demande relative à
+        la confidentialité, écrivez à{" "}
         <LegalLink href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</LegalLink>.
       </p>
     ),
@@ -53,9 +54,11 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          GLU conserve son état dans le <b>stockage local</b> de votre navigateur, sous
-          une seule clé versionnée. Il n’est jamais téléversé, et il n’existe nulle part
-          où le téléverser. Il contient&#8239;:
+          Chaque application conserve son état dans le <b>stockage local</b> de votre
+          navigateur, sous une seule clé versionnée qui lui est propre —{" "}
+          <code>glu:v2</code> pour GLU et <code>isa:v2</code> pour ISA, si bien qu’aucune
+          ne peut lire le relevé de l’autre. Il n’est jamais téléversé, et il n’existe
+          nulle part où le téléverser. Chacune contient&#8239;:
         </p>
         <DataList
           items={[
@@ -108,14 +111,24 @@ const sections: LegalSection[] = [
                 "Vos jetons Todoist chiffrés (scellés). httpOnly, donc les scripts de la page ne peuvent pas le lire ; Secure et SameSite=Lax en production ; limité à /glu. Effacé quand vous vous déconnectez.",
             },
             {
+              term: "isa_todoist",
+              detail:
+                "Le même cookie pour ISA, qui tient sa propre connexion : mêmes jetons chiffrés, mêmes attributs, limité à /isa. Effacé quand vous vous déconnectez.",
+            },
+            {
               term: "glu_oauth_state",
               detail:
                 "Une valeur anti-falsification de courte durée, utilisée pendant la connexion, valable dix minutes et jetée immédiatement après.",
             },
+            {
+              term: "isa_oauth_state",
+              detail:
+                "La même valeur anti-falsification pour ISA, avec la même durée de vie de dix minutes, limitée à /isa.",
+            },
           ]}
         />
         <p>
-          Parce que les deux sont strictement nécessaires à une fonction que vous avez
+          Parce qu’ils sont tous strictement nécessaires à une fonction que vous avez
           délibérément lancée, il n’y a pas de bannière de consentement. Une bannière qui
           demande la permission pour ce que vous venez de cliquer est du théâtre, et elle
           apprend aux gens à ignorer celles qui comptent.

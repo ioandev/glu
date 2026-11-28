@@ -25,7 +25,7 @@ const eslintConfig = defineConfig([
     // Node-side tooling and tests read paths they build from their own
     // constants — the rule exists for request-derived paths, which never
     // occur here (the app has no server fs access at all).
-    files: ["scripts/**", "e2e/**", "**/*.test.{ts,tsx}"],
+    files: ["scripts/**", "e2e/**", "e2e-isa/**", "**/*.test.{ts,tsx}"],
     rules: {
       "security/detect-non-literal-fs-filename": "off",
       // Same class: test assertions build RegExps from their own constants.
@@ -39,6 +39,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The ISA build's dist dir (ADR 46) — the same generated bundles as
+    // `.next`, and eslint-config-next only knows the default name.
+    ".next-isa/**",
     // Build outputs — never lint generated bundles.
     "storybook-static/**",
     "playwright-report/**",
@@ -48,7 +51,7 @@ const eslintConfig = defineConfig([
   {
     // Playwright's fixture API takes a callback named `use`; the React Hooks
     // rule sees `use(...)` and assumes the React hook of the same name.
-    files: ["e2e/**/*.ts"],
+    files: ["e2e/**/*.ts", "e2e-isa/**/*.ts"],
     rules: {
       "react-hooks/rules-of-hooks": "off",
     },

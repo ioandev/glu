@@ -8,6 +8,7 @@ import {
   resolveAlertDurationSeconds,
   resolveAlertSound,
 } from "@/lib/alertSounds";
+import { IS_OPEN_TIMER } from "@/lib/appMode";
 import { DEFAULT_DURATION_MS, MIN_TOTAL_MS } from "@/lib/time";
 import {
   DEFAULT_LOCALE_PREFERENCE,
@@ -15,11 +16,12 @@ import {
   type LocalePreference,
 } from "@/lib/locale";
 import { DEFAULT_CHROME_ID, type ChromeId } from "@/chrome/types";
-import { CLOCKS, DEFAULT_CLOCK_ID, resolveClock } from "@/clocks/registry";
+import { CLOCKS, DEFAULT_CLOCK_ID, resolveClock } from "@mode/clocks";
 import type { TodoistSource } from "@/components/todoist/types";
 import { createVersionedKeyStorage, CURRENT_BLOB_VERSION } from "./storage";
 import {
   ARCHIVE_CAP_DAYS,
+  commentThresholdMs,
   DEFAULT_COMMENT_THRESHOLD_MINUTES,
   DEFAULT_SECTION_ITEM_LIMIT,
   OUTBOX_CAP,
@@ -374,9 +376,12 @@ export function liveRemaining(state: GluPersistedState, now: number): number {
  *
  * The stretch is capped at `endAt`: on the restored-expired path the app may
  * open hours after the run ended, and hours of closed-tab time are not
- * attention (ADR 14's gotcha).
+ * attention (ADR 14's gotcha). In ISA `endAt` is always null, so the cap is
+ * inert and an open run accumulates real wall-clock time — which is what a
+ * stopwatch is, and why ADR 48 leans on the log threshold rather than the
+ * clock to keep junk out of the archive.
  */
-function accumulatedRanMs(state: GluPersistedState, now: number): number {
+export function accumulatedRanMs(state: GluPersistedState, now: number): number {
   if (state.status !== "running" || state.runningSince === null) return state.ranMs;
   const until = state.endAt !== null ? Math.min(now, state.endAt) : now;
   return state.ranMs + Math.max(0, until - state.runningSince);
@@ -395,7 +400,9 @@ function sessionPatch(
   if (state.recordedRunIds.includes(event.runId)) return {};
   const record: SessionRecord = {
     endedAt: event.endedAt,
-    durationMs: event.totalMs,
+    // ADR 48: ISA has no planned length to record, and the honest number is
+    // the one it already bills Todoist for — the time actually run.
+    durationMs: IS_OPEN_TIMER ? event.ranMs : event.totalMs,
     // Completion snapshot: start-state is stale the moment the user toggles
     // mid-run, so the freshest truth wins (ADR 05).
     environment: { ...state.environment },
@@ -421,6 +428,8 @@ export const useGluStore = create<GluState>()(
 
       setPreset: (durationMs) =>
         set((state) => {
+          // ISA has no preset row to call this (ADR 48); defensive, not reachable.
+          if (IS_OPEN_TIMER) return {};
           const now = Date.now();
           const base = {
             selectedDuration: durationMs,
@@ -436,6 +445,25 @@ export const useGluStore = create<GluState>()(
       adjust: (deltaMs) => {
         const state = get();
         const now = Date.now();
+
+        // ADR 48: in ISA, ± has ONE meaning against ADR 32's two — it shifts
+        // *elapsed*. There is no length to choose, so the only question ± can
+        // answer is "I forgot to start it" / "I forgot to pause it". Because
+        // `ranMs` is what gets recorded and billed (ADR 14), this edits
+        // exactly the number that will be logged. At idle there is no run to
+        // correct, and `AdjustRow` is not rendered there (ADR 37).
+        if (IS_OPEN_TIMER) {
+          if (state.status !== "running" && state.status !== "paused") return;
+          const next = Math.max(0, accumulatedRanMs(state, now) + deltaMs);
+          set({
+            ranMs: next,
+            // Re-anchoring is what makes the shift stick: the running stretch
+            // is measured from `runningSince`, so folding it into `ranMs`
+            // without moving the anchor would count it twice.
+            runningSince: state.status === "running" ? now : null,
+          });
+          return;
+        }
 
         // ADR 32: with no run in flight, ± is not trimming anything — it is
         // choosing how long the *next* run will be. That choice has to land in
@@ -494,9 +522,11 @@ export const useGluStore = create<GluState>()(
 
         if (state.status === "paused" && state.runId) {
           // Resume: same run, clock restarted from the frozen remaining.
+          // ISA has no end to schedule (ADR 48) — `runningSince` is the whole
+          // of its clock.
           set({
             status: "running",
-            endAt: now + state.remaining,
+            endAt: IS_OPEN_TIMER ? null : now + state.remaining,
             runningSince: now,
             // Already true unless the blob predates the field and was persisted
             // mid-run; setting it on every entry into `running` is what makes
@@ -515,7 +545,7 @@ export const useGluStore = create<GluState>()(
           status: "running",
           total,
           remaining,
-          endAt: now + remaining,
+          endAt: IS_OPEN_TIMER ? null : now + remaining,
           runId: mintRunId(now),
           ranMs: 0,
           runningSince: now,
@@ -545,9 +575,25 @@ export const useGluStore = create<GluState>()(
       stop: () => {
         const state = get();
         const now = Date.now();
-        if (state.status === "running" || state.status === "paused") {
-          endRun(state, now, "stopped");
-        }
+        const inFlight = state.status === "running" || state.status === "paused";
+
+        /**
+         * ADR 48: in ISA, Stop **is** the completion. ADR 05's "only `finished`
+         * counts" is a law about a countdown — there, stopping early means the
+         * run fell short of something. Here there is nothing to fall short of,
+         * so the run the user ended is the run that happened.
+         *
+         * The floor is ADR 28's "Minimum time to log", the same number that
+         * already decides whether a run earns a Todoist comment: a fifteen-
+         * second start/stop records no dot and no comment. One rule, one
+         * setting, one number the user picked — rather than a second hidden
+         * constant nobody could see.
+         */
+        const event =
+          IS_OPEN_TIMER && inFlight && state.runId ? runEndEvent(state, now, "stopped") : null;
+        const records =
+          event !== null && event.ranMs >= commentThresholdMs(state.commentThresholdMinutes);
+
         set({
           status: "idle",
           total: state.selectedDuration,
@@ -556,7 +602,13 @@ export const useGluStore = create<GluState>()(
           runId: null,
           ranMs: 0,
           runningSince: null,
+          ...(records ? sessionPatch(state, event!) : {}),
         });
+
+        // The listeners hear about every ended run either way (ADR 14 applies
+        // its own threshold); only the session record is gated above.
+        if (event) emitRunEnd(event);
+        else if (inFlight) endRun(state, now, "stopped");
       },
 
       restart: () => {
@@ -565,12 +617,14 @@ export const useGluStore = create<GluState>()(
         if (state.status === "running" || state.status === "paused") {
           endRun(state, now, "restarted");
         }
-        // One transition, one write: abandon and start collapse into a single set.
+        // One transition, one write: abandon and start collapse into a single
+        // set. In ISA this is the one way to abandon a run without recording
+        // it, since Stop now counts (ADR 48).
         set({
           status: "running",
           total: state.selectedDuration,
           remaining: state.selectedDuration,
-          endAt: now + state.selectedDuration,
+          endAt: IS_OPEN_TIMER ? null : now + state.selectedDuration,
           runId: mintRunId(now),
           ranMs: 0,
           runningSince: now,
@@ -580,6 +634,8 @@ export const useGluStore = create<GluState>()(
 
       finish: () => {
         const state = get();
+        // ISA never reaches `finished` — nothing expires (ADR 48). Defensive.
+        if (IS_OPEN_TIMER) return;
         if (state.status === "finished") return;
         const now = Date.now();
         const event = state.runId ? runEndEvent(state, now, "finished") : null;

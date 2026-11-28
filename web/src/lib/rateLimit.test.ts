@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { clientKey, createRateLimiter, normalizeIp } from "./rateLimit";
+import { clientIpHeader, clientKey, createRateLimiter, normalizeIp } from "./rateLimit";
 
 /**
  * ADR 24. The two halves are tested separately because they fail differently:
@@ -103,22 +103,64 @@ describe("token bucket", () => {
 const SWEEP_TICK = 61_000;
 
 describe("client key resolution", () => {
-  it("prefers the header the proxy sets over anything a caller can write", () => {
-    const key = clientKey(
-      headers({ "x-glu-client-ip": "203.0.113.7", "x-forwarded-for": "9.9.9.9" }),
-      "10.0.0.1",
+  it("ignores a forged X-Glu-Client-IP or X-Real-IP by default — the 2026-11-23 finding", () => {
+    // Both used to outrank everything, and behind Cloudflare → Traefik both
+    // reach the app exactly as the browser wrote them.
+    const real = "203.0.113.7";
+    const keys = new Set(
+      ["198.51.100.1", "198.51.100.2", "198.51.100.3"].map((forged) =>
+        clientKey(
+          headers({ "x-glu-client-ip": forged, "x-real-ip": forged, "x-forwarded-for": real }),
+          "10.0.0.1",
+        ),
+      ),
     );
-    expect(key).toBe("203.0.113.7");
+    expect(keys).toEqual(new Set([real]));
   });
 
-  it("uses X-Real-IP, which nginx-proxy assigns rather than appends", () => {
-    // nginx-proxy: `proxy_set_header X-Real-IP $remote_addr` — a caller's own
-    // copy is replaced every request, so it outranks the appended XFF chain.
-    const key = clientKey(
-      headers({ "x-real-ip": "203.0.113.7", "x-forwarded-for": "9.9.9.9, 203.0.113.7" }),
-      "10.0.0.1",
+  it("keys on CLIENT_IP_HEADER alone when the deployment names one", () => {
+    // server-20: Cloudflare assigns CF-Connecting-IP, overwriting a caller's.
+    const forgedEverythingElse = headers({
+      "cf-connecting-ip": "203.0.113.7",
+      "x-glu-client-ip": "198.51.100.99",
+      "x-real-ip": "198.51.100.98",
+      "x-forwarded-for": "198.51.100.97, 10.42.0.1",
+    });
+    expect(clientKey(forgedEverythingElse, "", "cf-connecting-ip")).toBe("203.0.113.7");
+
+    // The legitimate path: two visitors, two buckets; IPv6 still by /64.
+    expect(clientKey(headers({ "cf-connecting-ip": "198.51.100.8" }), "", "cf-connecting-ip")).toBe(
+      "198.51.100.8",
     );
-    expect(key).toBe("203.0.113.7");
+    expect(
+      clientKey(headers({ "cf-connecting-ip": "2001:db8:1:2::1" }), "", "cf-connecting-ip"),
+    ).toBe(normalizeIp("2001:db8:1:2::1"));
+  });
+
+  it("does not fall back to caller-written headers when the named one is missing", () => {
+    // No CF-Connecting-IP means the request did not come through Cloudflare;
+    // whatever else it carries, it shares the one fallback bucket.
+    const keys = new Set(
+      ["198.51.100.1", "198.51.100.2"].map((forged) =>
+        clientKey(
+          headers({ "x-glu-client-ip": forged, "x-real-ip": forged, "x-forwarded-for": forged }),
+          "",
+          "cf-connecting-ip",
+        ),
+      ),
+    );
+    expect(keys).toEqual(new Set(["unknown"]));
+  });
+
+  it("honours X-Glu-Client-IP only when named — the e2e suite's per-test identity", () => {
+    const named = clientKey(headers({ "x-glu-client-ip": "e2e-w0-a" }), "", "x-glu-client-ip");
+    expect(named).toBe("e2e-w0-a");
+  });
+
+  it("reads CLIENT_IP_HEADER the way the backend does", () => {
+    expect(clientIpHeader({})).toBe("");
+    expect(clientIpHeader({ CLIENT_IP_HEADER: "  " })).toBe("");
+    expect(clientIpHeader({ CLIENT_IP_HEADER: " CF-Connecting-IP " })).toBe("cf-connecting-ip");
   });
 
   it("takes the RIGHTMOST forwarded entry — the one no caller can forge", () => {

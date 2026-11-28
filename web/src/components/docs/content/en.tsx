@@ -1,11 +1,19 @@
 import { DataList, LegalLink, type LegalSection } from "@/components/legal/LegalPage";
+import type { AppMode } from "@/lib/appMode";
 import type { DocumentContent } from "./types";
-import { CLOCK_COUNT } from "@/clocks/registry";
+import { CLOCK_COUNT } from "@mode/clocks";
 
 /**
- * The GLU manual (ADR 29) — **one document, rendered by two surfaces**: the
- * `/glu/docs` route and the drawer's modal. Both import this array, so there
- * is exactly one copy of every sentence.
+ * The manual (ADR 29) — **one document, rendered by two surfaces**: the
+ * `/docs` route and the drawer's modal. Both call `buildDocs`, so there is
+ * exactly one copy of every sentence.
+ *
+ * Since ADR 49 it is also **two manuals from one file**. GLU counts down and
+ * ISA counts up, so the chapters describing the timer, the keyboard, what
+ * makes a run count and the end-of-run alerts fork; everything else — the
+ * gallery, the chips, Todoist, the layouts, the limits — is written once and
+ * true of both. A shared chapter edited for one app must be read in the other
+ * before it ships.
  *
  * Every statement here is a claim about the running app, traceable to a source
  * file. Change a default, a hotkey or an undo window and this file changes with
@@ -19,42 +27,57 @@ import { CLOCK_COUNT } from "@/clocks/registry";
  * Kept free of Mantine and of store hooks on purpose: the route renders this on
  * the server with no client JavaScript, and the modal code-splits it.
  */
-const updated = "26 July 2026";
+const updated = "28 July 2026";
 
-const title = "How GLU works";
+const title = (app: string) => `How ${app} works`;
 
-const intro = (
+const intro = (app: string) => (
   <>
-    GLU is a focus timer built for a tablet propped up next to you while you work.
+    {app} is a focus timer built for a tablet propped up next to you while you work.
     This page is everything it does — the timer, the clock gallery, the environment
     chips, the session record, and the optional Todoist connection. It is one page
     on purpose: use your browser&rsquo;s find-in-page to jump around.
   </>
 );
 
-const sections: LegalSection[] = [
+const buildSections = (mode: AppMode): LegalSection[] => {
+  const app = mode === "isa" ? "ISA" : "GLU";
+  const open = mode === "isa";
+  return [
   {
-    heading: "What GLU is",
+    heading: `What ${app} is`,
     body: (
       <>
         <p>
-          A pomodoro and focus tracker. You pick a length, press Start, and work
-          until the clock reaches zero. GLU records the run so you can see how many
-          you have done today, and — if you connect Todoist — it can note the time
-          on the task you were working on.
+          {open ? (
+            <>
+              A focus tracker for work that has no set length. You press Start, do
+              the work, and press Stop when you are done — {app} times the whole of
+              it, however long that turns out to be. It records the run so you can
+              see how many you have done today, and — if you connect Todoist — it
+              can note the time on the task you were working on.
+            </>
+          ) : (
+            <>
+              A pomodoro and focus tracker. You pick a length, press Start, and work
+              until the clock reaches zero. {app} records the run so you can see how
+              many you have done today, and — if you connect Todoist — it can note
+              the time on the task you were working on.
+            </>
+          )}
         </p>
         <p>
-          There is <b>no account and no sign-up</b>. Everything GLU knows lives in
+          There is <b>no account and no sign-up</b>. Everything {app} knows lives in
           the browser you are reading this in. It is one screen: no menus to get
           lost in, no dashboard, nothing to configure before it is useful.
         </p>
         <p>
-          The very first time you open GLU it shows a short introduction instead of
+          The very first time you open {app} it shows a short introduction instead of
           the timer, with a button that takes you in. You see it <b>once per
-          browser</b> — after that GLU opens straight onto the clock. It stays
+          browser</b> — after that {app} opens straight onto the clock. It stays
           readable at <LegalLink href="/welcome">the welcome page</LegalLink> if you
           ever want it again, or want to send it to somebody. Clearing your browser
-          data resets that along with everything else, so GLU will greet you as a
+          data resets that along with everything else, so {app} will greet you as a
           newcomer again.
         </p>
       </>
@@ -64,7 +87,7 @@ const sections: LegalSection[] = [
     heading: "Install it like an app",
     body: (
       <p>
-        GLU can be installed to a home screen or desktop — &ldquo;Install
+        {app} can be installed to a home screen or desktop — &ldquo;Install
         app&rdquo; in the browser menu on Android, &ldquo;Add to Home Screen&rdquo;
         on an iPad, the install control in the address bar on a desktop browser —
         and it then opens without browser chrome, which is the right look for a
@@ -77,7 +100,58 @@ const sections: LegalSection[] = [
   },
   {
     heading: "The timer",
-    body: (
+    body: open ? (
+      <>
+        <p>
+          The clock starts at <b>0:00</b> and counts up. There is nothing to choose
+          first and no length to pick: {app} is for the work whose length you find
+          out afterwards. Past an hour the readout grows a place —{" "}
+          <code>59:59</code> becomes <code>1:00:00</code> — and it keeps going for
+          as long as you do.
+        </p>
+        <p>
+          Below the clock, two buttons — the biggest targets on the screen, because
+          they are the ones you reach for without looking. The first one always
+          names what it is about to do: <b>Start</b> when nothing is running,{" "}
+          <b>Pause</b> while it is, <b>Resume</b> once you have paused. The second
+          is <b>Stop</b>, and here <b>Stop is how a run finishes</b> — there is no
+          zero to reach, so a run is over when you say it is.
+        </p>
+        <p>
+          While a run is going, <b>+1 / +5 / −1 / −5</b> appear under the buttons.
+          They correct the time already on the clock, for when you started late or
+          forgot to pause — and since the elapsed time is what gets recorded and
+          sent to Todoist, they change exactly the number that will be logged. They
+          will not take a run below zero, and there is nothing for them to correct
+          before you start, so they are not there until you do.
+        </p>
+        <DataList
+          items={[
+            {
+              term: "Idle",
+              detail: "Nothing running. The clock sits at 0:00, ready to start.",
+            },
+            {
+              term: "Running",
+              detail:
+                "Counting up. The numbers do not jitter — the digits hold their width.",
+            },
+            {
+              term: "Paused",
+              detail:
+                "Held where you left it, and paused time is never counted. Press Resume to carry on from the same second.",
+            },
+          ]}
+        />
+        <p>
+          <b>The timer survives a reload, a closed lid and a backgrounded tab.</b>{" "}
+          It counts from the time it started rather than from ticks it has to stay
+          awake to receive, so coming back to the tab shows the true elapsed time,
+          not a clock that stopped when the screen did. A run you leave going is
+          still going when you come back — {app} has no reason to end it for you.
+        </p>
+      </>
+    ) : (
       <>
         <p>
           The row above the clock holds the presets — <b>5, 10, 15, 20, 30, 45 and
@@ -100,7 +174,7 @@ const sections: LegalSection[] = [
           long the <b>next</b> run will be. A length that is not one of the seven
           presets appears in the preset row as an extra button of its own,
           selected, and it stays there through starting, stopping and restarting
-          until you tap a preset again. One minute is the shortest run GLU will
+          until you tap a preset again. One minute is the shortest run {app} will
           hold; subtracting past it on a clock that is already counting simply
           finishes the run.
         </p>
@@ -146,11 +220,17 @@ const sections: LegalSection[] = [
         <DataList
           items={[
             { term: "P", detail: "Pause, or resume a paused run." },
-            { term: "S", detail: "Stop the current run." },
+            {
+              term: "S",
+              detail: open
+                ? "Stop the current run — which, here, is how you finish and record it."
+                : "Stop the current run.",
+            },
             {
               term: "N",
-              detail:
-                "Abandon whatever is running and start a fresh run at the selected length.",
+              detail: open
+                ? "Abandon whatever is running and start again from zero. Nothing is recorded — it is the one way to throw a run away."
+                : "Abandon whatever is running and start a fresh run at the selected length.",
             },
             {
               term: "Ctrl + C",
@@ -217,7 +297,7 @@ const sections: LegalSection[] = [
         <p>
           Whatever is lit when a run finishes is stored with that session, and — if
           you use Todoist and leave the time-comment setting on — it is named in the
-          comment GLU posts: <i>&ldquo;[25m] You spent 25 minutes on this — with
+          comment {app} posts: <i>&ldquo;[25m] You spent 25 minutes on this — with
           music, on headphones&rdquo;</i>.
         </p>
         <p>
@@ -233,14 +313,25 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Every completed run adds a dot under the timer, with a count beside them.
+          {open ? (
+            <>
+              <b>A run counts when you press Stop</b>, as long as it lasted at least
+              the <i>Minimum time to log</i> set in Settings — one minute unless you
+              change it. That threshold is what keeps a Start you pressed by mistake
+              out of the record. A run you abandon with <b>N</b> is never counted.
+              Each one that does count adds a dot under the timer, with a count
+              beside them.
+            </>
+          ) : (
+            <>Every completed run adds a dot under the timer, with a count beside them.</>
+          )}{" "}
           After twelve dots the rest are summarised as <code>+N</code> so a heroic
           day cannot push the layout around. The <b>Show sessions</b> switch next to
           them controls whether the count also appears on the clock itself.
         </p>
         <p>
           <b>&ldquo;New day&rdquo; resets the count to zero</b>, and asks you to
-          confirm first. It is <b>manual</b> — GLU does not roll over at midnight,
+          confirm first. It is <b>manual</b> — {app} does not roll over at midnight,
           because a day of focus starts when you sit down, not when the date
           changes. Work past midnight and it is still the same seating until you say
           otherwise.
@@ -257,12 +348,12 @@ const sections: LegalSection[] = [
       </>
     ),
   },
-  {
+  open ? null : {
     heading: "Alerts at the end of a run",
     body: (
       <>
         <p>
-          When a run reaches zero while GLU is open, it plays a sound — generated in
+          When a run reaches zero while {app} is open, it plays a sound — generated in
           the browser, so nothing is downloaded. Its volume is your
           device&rsquo;s volume.
         </p>
@@ -285,14 +376,14 @@ const sections: LegalSection[] = [
         />
         <p>
           <b>If the tab is in the background, you also get one notification</b>{" "}
-          (&ldquo;GLU — time&rsquo;s up&rdquo;), which focuses the app when you click
+          (&ldquo;{app} — time&rsquo;s up&rdquo;), which focuses the app when you click
           it. A visible page is never notified — you are already looking at it.
           The sound works either way.
         </p>
         <p>
           <b>Settings → Alerts</b> leads with a switch for this. Turning it on asks
           your browser for permission, and turning it off stops the notifications
-          without touching the sound. GLU also asks when you press Start, at most
+          without touching the sound. {app} also asks when you press Start, at most
           three times — after that it stops asking for good, and the switch is the
           way in. If your browser is blocking notifications the switch will say so,
           and tell you where to change it.
@@ -305,8 +396,8 @@ const sections: LegalSection[] = [
         <p>
           On Android Chrome the notification is delivered by a small background
           helper that exists only for this purpose — it stores nothing, never
-          touches the network, and changes nothing else about how GLU loads. On
-          iPad, Safari does not offer notifications to a browser tab, so GLU
+          touches the network, and changes nothing else about how {app} loads. On
+          iPad, Safari does not offer notifications to a browser tab, so {app}
           falls back to the sound alone there — usually the device propped up in
           front of you with the screen kept on anyway.
         </p>
@@ -326,7 +417,7 @@ const sections: LegalSection[] = [
             {
               term: "Stay awake on the website",
               detail:
-                "Off by default. Keeps the screen on for as long as GLU is open, timer or no timer — the setting for a device that lives on your desk showing the clock.",
+                `Off by default. Keeps the screen on for as long as ${app} is open, timer or no timer — the setting for a device that lives on your desk showing the clock.`,
             },
             {
               term: "Stay awake when the timer is running",
@@ -343,7 +434,7 @@ const sections: LegalSection[] = [
       </>
     ),
   },
-  {
+  open ? null : {
     heading: "The last minute",
     body: (
       <>
@@ -373,7 +464,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          GLU works perfectly well on its own. Connecting{" "}
+          {app} works perfectly well on its own. Connecting{" "}
           <LegalLink href="https://todoist.com">Todoist</LegalLink> adds a task list
           beside the timer, so the thing you are timing has a name.
         </p>
@@ -381,7 +472,7 @@ const sections: LegalSection[] = [
           <b>Logging in:</b> the <i>Log in with Todoist</i> button in the top-right
           area, or <b>Settings → Todoist</b>. You approve the connection on
           Todoist&rsquo;s own screen. Log out again from the same settings row, or
-          revoke GLU from inside Todoist — either one is enough, and revoking works
+          revoke {app} from inside Todoist — either one is enough, and revoking works
           without touching this app at all.
         </p>
         <DataList
@@ -409,7 +500,7 @@ const sections: LegalSection[] = [
             {
               term: "Focusing a task",
               detail:
-                "The focus button pins one task above the list. That is the task a time comment is posted to, and its card carries a running total of the time GLU has logged against it.",
+                `The focus button pins one task above the list. That is the task a time comment is posted to, and its card carries a running total of the time ${app} has logged against it.`,
             },
             {
               term: "Task details",
@@ -419,7 +510,7 @@ const sections: LegalSection[] = [
           ]}
         />
         <p>
-          <b>Time comments.</b> When a run ends with a task focused, GLU posts one
+          <b>Time comments.</b> When a run ends with a task focused, {app} posts one
           comment to it: <code>[25m] You spent 25 minutes on this</code>. It waits a
           couple of seconds before sending — the undo bar can cancel it outright in
           that window — and for a few seconds after it lands, undo deletes it again.
@@ -430,11 +521,11 @@ const sections: LegalSection[] = [
           get.
         </p>
         <p>
-          GLU only ever writes those two things — a time comment, and completing or
+          {app} only ever writes those two things — a time comment, and completing or
           reopening a task — and only when you ask it to. It cannot post arbitrary
-          text: the sentence is composed on GLU&rsquo;s server from the numbers and
+          text: the sentence is composed on {app}&rsquo;s server from the numbers and
           the chips, never typed by the page. Your Todoist connection is held in an
-          encrypted cookie your browser cannot read and GLU&rsquo;s server does not
+          encrypted cookie your browser cannot read and {app}&rsquo;s server does not
           store; all traffic to Todoist goes through that server, so your account
           token never reaches the page. The{" "}
           <LegalLink href="/privacy">Privacy Policy</LegalLink> has the rest.
@@ -469,7 +560,7 @@ const sections: LegalSection[] = [
         </p>
         <DataList
           items={[
-            { term: "GitHub", detail: "The source code. GLU is open source." },
+            { term: "GitHub", detail: `The source code. ${app} is open source.` },
             { term: "Appearance", detail: "Dark or light, remembered across visits." },
             { term: "Docs", detail: "This page." },
             {
@@ -493,14 +584,14 @@ const sections: LegalSection[] = [
       <ul>
         <li>
           <b>No sync.</b> Your history lives in one browser on one device. Another
-          browser, another device, or a private window is a different, empty GLU.
+          browser, another device, or a private window is a different, empty {app}.
         </li>
         <li>
           <b>No offline mode.</b> Installed or not, it needs a connection to start.
         </li>
         <li>
           <b>Ninety days.</b> The archive keeps at most that, and clearing site data
-          clears all of it. Treat GLU as a way to see today&rsquo;s work, not as a
+          clears all of it. Treat {app} as a way to see today&rsquo;s work, not as a
           system of record — the{" "}
           <LegalLink href="/terms">Terms of Service</LegalLink> say the same thing in
           more formal words.
@@ -521,19 +612,21 @@ const sections: LegalSection[] = [
     body: (
       <p>
         The <LegalLink href="/privacy">Privacy Policy</LegalLink> sets out exactly
-        what GLU handles, what stays on your device, and what it writes to Todoist.
+        what {app} handles, what stays on your device, and what it writes to Todoist.
         The <LegalLink href="/terms">Terms of Service</LegalLink> cover using the
         hosted app. Both are linked at the end of this page, and from the drawer.
       </p>
     ),
   },
-];
+  ].filter(Boolean) as LegalSection[];
+};
 
 /**
  * The manual, in English — the language it is authored in, and the one every
  * translation is made from (ADR 44). No `notice`: the manual describes the app
  * rather than binding anyone, so a translated one is simply the manual.
  */
-const content: DocumentContent = { updated, title, intro, sections };
-
-export default content;
+export function buildDocs(mode: AppMode): DocumentContent {
+  const app = mode === "isa" ? "ISA" : "GLU";
+  return { updated, title: title(app), intro: intro(app), sections: buildSections(mode) };
+}

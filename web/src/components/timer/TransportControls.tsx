@@ -4,6 +4,7 @@ import { Button, Group, Tooltip } from "@mantine/core";
 import { useTranslations } from "next-intl";
 import { primeAudio, stopAlertSound } from "@/lib/alertSounds";
 import { requestAlertPermission } from "@/hooks/useSessionAlerts";
+import { IS_OPEN_TIMER } from "@/lib/appMode";
 import { useGluStore } from "@/store/gluStore";
 import classes from "./timer.module.css";
 
@@ -40,14 +41,17 @@ export function TransportControls() {
   const handlePrimary = () => {
     // ADR 40: touching the transport *is* the acknowledgment. An alert that
     // can run for twenty seconds must not keep sounding after the user has
-    // walked back and pressed something.
-    stopAlertSound();
+    // walked back and pressed something. ISA has no alerts to acknowledge or
+    // to prime for (ADR 48), so it skips the whole audio/permission dance.
+    if (!IS_OPEN_TIMER) stopAlertSound();
     if (running) {
       pause();
       return;
     }
-    primeAudio();
-    requestAlertPermission();
+    if (!IS_OPEN_TIMER) {
+      primeAudio();
+      requestAlertPermission();
+    }
     start();
   };
 
@@ -73,7 +77,7 @@ export function TransportControls() {
           variant="default"
           data-variant="default"
           onClick={() => {
-            stopAlertSound();
+            if (!IS_OPEN_TIMER) stopAlertSound();
             stop();
           }}
           aria-keyshortcuts="s Control+C"

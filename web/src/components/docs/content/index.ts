@@ -1,6 +1,7 @@
 import type { Locale } from "@/lib/locale";
 import type { DocumentContent } from "./types";
-import en from "./en";
+import { APP_MODE } from "@/lib/appMode";
+import { buildDocs as buildEn } from "./en";
 
 /**
  * Loads one language's manual (ADR 44).
@@ -15,19 +16,22 @@ import en from "./en";
  * graph.
  */
 export async function loadDocs(locale: Locale): Promise<DocumentContent> {
+  // Each module builds its manual for **this build's app** (ADR 49): GLU's
+  // chapters describe a countdown, ISA's describe a stopwatch, and the ones
+  // they share are written once.
   switch (locale) {
     case "es":
-      return (await import("./es")).default;
+      return (await import("./es")).buildDocs(APP_MODE);
     case "zh-Hans":
-      return (await import("./zh-Hans")).default;
+      return (await import("./zh-Hans")).buildDocs(APP_MODE);
     case "fr":
-      return (await import("./fr")).default;
+      return (await import("./fr")).buildDocs(APP_MODE);
     case "pt":
-      return (await import("./pt")).default;
+      return (await import("./pt")).buildDocs(APP_MODE);
     case "de":
-      return (await import("./de")).default;
+      return (await import("./de")).buildDocs(APP_MODE);
     case "en":
-      return en;
+      return buildEn(APP_MODE);
   }
 }
 

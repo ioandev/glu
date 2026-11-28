@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { CLOCK_COUNT } from "@/clocks/registry";
+import { CLOCK_COUNT } from "@mode/clocks";
+import { APP_NAME, IS_OPEN_TIMER } from "@/lib/appMode";
 import classes from "./welcome.module.css";
 
 /**
@@ -28,25 +29,29 @@ export function WelcomeContent({ action }: { action: ReactNode }) {
   const tChrome = useTranslations("chrome");
   // `<b>` is the only markup the pitch uses, so one chunk handler covers it.
   const bold = { b: (chunks: ReactNode) => <b>{chunks}</b> };
+  // ADR 49: the app names itself. The three hero lines fork — they are the
+  // ones that promise a length to pick and a clock that runs out, which ISA
+  // does not have; everything below them is true of both apps.
+  const app = { app: APP_NAME };
 
   const features = [
     { title: t("featureClockTitle"), body: t.rich("featureClockBody", { ...bold, count: CLOCK_COUNT }) },
     { title: t("featureEnvironmentTitle"), body: t.rich("featureEnvironmentBody", bold) },
-    { title: t("featureRecordTitle"), body: t.rich("featureRecordBody", bold) },
-    { title: t("featureTodoistTitle"), body: t.rich("featureTodoistBody", bold) },
+    { title: t("featureRecordTitle"), body: t.rich("featureRecordBody", { ...bold, ...app }) },
+    { title: t("featureTodoistTitle"), body: t.rich("featureTodoistBody", { ...bold, ...app }) },
   ];
 
   return (
     <main className={classes.page}>
       <div className={classes.column}>
         <header className={classes.hero}>
-          <p className={classes.eyebrow}>{t("eyebrow")}</p>
-          <h1 className={classes.headline}>{t("headline")}</h1>
-          <p className={classes.sub}>{t("sub")}</p>
+          <p className={classes.eyebrow}>{t(IS_OPEN_TIMER ? "isaEyebrow" : "eyebrow")}</p>
+          <h1 className={classes.headline}>{t(IS_OPEN_TIMER ? "isaHeadline" : "headline")}</h1>
+          <p className={classes.sub}>{t(IS_OPEN_TIMER ? "isaSub" : "sub")}</p>
           <div className={classes.ctaRow}>{action}</div>
         </header>
 
-        <p className={classes.installCallout}>{t.rich("installNote", bold)}</p>
+        <p className={classes.installCallout}>{t.rich("installNote", { ...bold, ...app })}</p>
 
         <ul className={classes.features}>
           {features.map((feature) => (
@@ -57,9 +62,9 @@ export function WelcomeContent({ action }: { action: ReactNode }) {
           ))}
         </ul>
 
-        <p className={classes.footnote}>{t("footnote")}</p>
+        <p className={classes.footnote}>{t("footnote", app)}</p>
 
-        <nav className={classes.footer} aria-label={t("aboutNavAriaLabel")}>
+        <nav className={classes.footer} aria-label={t("aboutNavAriaLabel", app)}>
           <Link href="/docs" className={classes.footerLink}>
             {tChrome("docsTitle")}
           </Link>

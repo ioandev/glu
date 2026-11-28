@@ -7,7 +7,7 @@ import { CONTACT_EMAIL } from "./en";
  * conveniência do texto inglês, que é o que vigora. Cada afirmação tem de
  * corresponder à de `en.tsx`: uma tradução que promete outra coisa é um defeito.
  */
-const updated = "25 de julho de 2026";
+const updated = "28 de julho de 2026";
 
 const sections: LegalSection[] = [
   {
@@ -37,9 +37,11 @@ const sections: LegalSection[] = [
     heading: "2. Quem é o responsável",
     body: (
       <p>
-        O GLU é um projeto pessoal e não comercial operado por Ioan Biticu, servido em{" "}
-        <code>ioan.dev/glu</code>. Para qualquer questão ou pedido sobre privacidade,
-        escreve para{" "}
+        O GLU e o ISA são projetos pessoais e não comerciais operados por Ioan Biticu,
+        servidos em <code>ioan.dev/glu</code> e <code>ioan.dev/isa</code>. Esta política
+        cobre os dois; são a mesma aplicação em duas formas — uma conta para trás, a
+        outra conta para a frente — e cada uma guarda o seu próprio registo no teu
+        dispositivo. Para qualquer questão ou pedido sobre privacidade, escreve para{" "}
         <LegalLink href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</LegalLink>.
       </p>
     ),
@@ -49,9 +51,11 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          O GLU mantém o seu estado no <b>armazenamento local</b> do teu navegador, sob
-          uma única chave com versão. Nunca é enviado para lado nenhum, e não há sítio
-          nenhum para onde pudesse ser enviado. Contém:
+          Cada aplicação mantém o seu estado no <b>armazenamento local</b> do teu
+          navegador, sob uma única chave com versão que é só sua — <code>glu:v2</code>{" "}
+          para o GLU e <code>isa:v2</code> para o ISA, por isso nenhuma consegue ler o
+          registo da outra. Nunca é enviado para lado nenhum, e não há sítio nenhum para
+          onde pudesse ser enviado. Cada uma contém:
         </p>
         <DataList
           items={[
@@ -91,19 +95,20 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          O GLU não define cookies de publicidade, de analítica nem entre sites. Os únicos
-          cookies que pode definir são estritamente necessários e só existem se ligares o
-          Todoist:
+          Nenhuma das aplicações define cookies de publicidade, de analítica nem entre
+          sites. Os únicos cookies que podem definir são estritamente necessários e só
+          existem se ligares o Todoist. Cada aplicação tem o seu próprio par, limitado ao
+          seu próprio caminho, e nenhuma consegue ler o da outra:
         </p>
         <DataList
           items={[
             {
-              term: "glu_todoist",
+              term: "glu_todoist / isa_todoist",
               detail:
-                "Os teus tokens do Todoist encriptados (selados). httpOnly, por isso os scripts da página não o conseguem ler; Secure e SameSite=Lax em produção; limitado a /glu. É apagado quando terminas sessão.",
+                "Os teus tokens do Todoist encriptados (selados). httpOnly, por isso os scripts da página não o conseguem ler; Secure e SameSite=Lax em produção; limitado a /glu e a /isa, respetivamente. É apagado quando terminas sessão.",
             },
             {
-              term: "glu_oauth_state",
+              term: "glu_oauth_state / isa_oauth_state",
               detail:
                 "Um valor de curta duração contra falsificação, usado durante o início de sessão, válido por dez minutos e descartado logo a seguir.",
             },
