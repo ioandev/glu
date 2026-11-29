@@ -10,7 +10,7 @@
 # time is the priced-in trade for "same containers" (ADR 46).
 # syntax=docker/dockerfile:1
 
-FROM node:24-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /repo
 # Copy manifests first so the dependency layer survives source-only changes.
 COPY package.json package-lock.json ./
@@ -38,7 +38,7 @@ RUN NEXT_PUBLIC_APP_MODE=isa npm run build \
  && cp -r .next-isa/static /out/isa/.next-isa/static \
  && cp -r public /out/isa/public
 
-FROM node:24-alpine AS runtime
+FROM node:25-alpine AS runtime
 WORKDIR /app
 # Fixed UID/GID 5330 — matches the host deploy perms for glu-web (server-2-perms),
 # so the container process and its files line up with the server user. Replaces
